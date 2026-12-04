@@ -124,6 +124,78 @@
         ".read": "auth != null && auth.token.email != null && ($emailKey === auth.token.email.toLowerCase().replace('.', ',') || auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')",
         ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')"
       }
+    },
+    "calendario_coordinacion": {
+      ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      "$year": {
+        ".validate": "newData.hasChildren(['revision','entries']) && newData.child('revision').isNumber() && newData.child('revision').val() >= 1"
+      }
+    },
+    "calendario_lideres": {
+      ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura'))",
+      ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      "$year": {
+        "$month": {
+          ".validate": "newData.hasChildren(['entries','revision','publishedAt']) && newData.child('revision').isNumber() && newData.child('publishedAt').isNumber()",
+          "entries": {
+            "$date": {
+              ".validate": "newData.hasChildren(['kind','title','team','provisional','person','backup','status'])",
+              "kind": {
+                ".validate": "newData.isString()"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length <= 180"
+              },
+              "team": {
+                ".validate": "newData.val() === 'Varones' || newData.val() === 'Mujeres' || newData.val() === 'Especial'"
+              },
+              "provisional": {
+                ".validate": "newData.isBoolean()"
+              },
+              "person": {
+                ".validate": "newData.isString() && newData.val().length <= 120"
+              },
+              "backup": {
+                ".validate": "newData.isString() && newData.val().length <= 120"
+              },
+              "status": {
+                ".validate": "newData.val() === 'Pendiente' || newData.val() === 'Confirmado' || newData.val() === 'No disponible'"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "calendario_asignaciones": {
+      ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      "$year": {
+        "$month": {
+          "$emailKey": {
+            ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura')) && $emailKey === auth.token.email.toLowerCase().replace('.', ',')",
+            "$date": {
+              ".validate": "newData.hasChildren(['title','team','status'])",
+              "title": {
+                ".validate": "newData.isString()"
+              },
+              "team": {
+                ".validate": "newData.isString()"
+              },
+              "status": {
+                ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida')) && $emailKey === auth.token.email.toLowerCase().replace('.', ',') && data.exists() && newData.exists() && (newData.val() === 'Confirmado' || newData.val() === 'No disponible')",
+                ".validate": "newData.val() === 'Pendiente' || newData.val() === 'Confirmado' || newData.val() === 'No disponible'"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

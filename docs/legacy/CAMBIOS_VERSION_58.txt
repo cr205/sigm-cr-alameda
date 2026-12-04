@@ -1,0 +1,4 @@
+Versión 58 preliminar: calendario ministerial anual 2027 y publicación mensual para líderes.
+Archivos nuevos: assets/calendario58.js, assets/calendario58.css.
+Actualizados: index.html (integración de menú y rol), database.rules.json (tres nodos nuevos), sw.js (cache v58), participante.html (etiqueta de versión).
+No se eliminan nodos de datos anteriores. No se ha desplegado. Consultar ACTUALIZAR_V58.txt antes de usar.

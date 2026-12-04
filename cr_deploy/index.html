@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Asistencia CR" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="assets/alameda57.css">
+  <link rel="stylesheet" href="assets/calendario58.css">
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap");
     body { font-family: "Montserrat", sans-serif; background-color: #fff8f0; margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
@@ -212,7 +213,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <img src="icons/icon-192.png" alt="Logo de Celebremos la Recuperación" />
         <span>Celebremos la Recuperación</span>
       </div>
-      <p class="lumina-rights">App creada por Lumina Digital Lab 2026 — Derechos Reservados · Versión 57</p>
+      <p class="lumina-rights">App creada por Lumina Digital Lab 2026 — Derechos Reservados · Versión 58</p>
     </div>
   </footer>
 
@@ -248,6 +249,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   </script>
 
   <script type="module">
+    import { createCalendar } from "./assets/calendario58.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getDatabase, ref, query, orderByChild, equalTo, set, update, runTransaction, push, onValue, remove, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -497,11 +499,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     // Vistas permitidas según el rol
     function getAllowedViews() {
       const rol = getRol();
-      if (rol === ROLES.COORDINADOR) return ["nuevo","dashboard","lista","asistencias","nuevosAsistentes","grupos","vistaAnual","estadisticas","usuarios"];
-      if (rol === ROLES.ABIERTO)     return ["lista","asistencias"];
-      if (rol === ROLES.CERRADO)     return ["grupos","asistencias"];
-      if (rol === ROLES.BIENVENIDA)  return ["nuevo"];
-      if (rol === ROLES.MINISTERIO)  return ["lista","asistencias"];
+      if (rol === ROLES.COORDINADOR) return ["nuevo","dashboard","lista","asistencias","nuevosAsistentes","grupos","vistaAnual","estadisticas","usuarios","calendario"];
+      if (rol === ROLES.ABIERTO)     return ["lista","asistencias","calendario"];
+      if (rol === ROLES.CERRADO)     return ["grupos","asistencias","calendario"];
+      if (rol === ROLES.BIENVENIDA)  return ["nuevo","calendario"];
+      if (rol === ROLES.MINISTERIO)  return ["lista","asistencias","calendario"];
       return [];
     }
 
@@ -530,6 +532,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     }
 
     function resetSessionState() {
+      calendar58.close();
       dataUnsubscribers.forEach(unsub => { try { unsub(); } catch(e) {} });
       dataUnsubscribers = [];
       clearScopedData();
@@ -2519,6 +2522,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     // ══════════════════════════════════════════════
 
     function renderApp() {
+      if (currentView !== "calendario" || !currentUserRole || !canSeeView("calendario")) calendar58.close();
       try { _renderApp(); }
       catch(err) {
         console.error("Error en renderApp:", err);
@@ -2663,10 +2667,11 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         grupos: "👣 Grupos",
         vistaAnual: "📅 Vista Anual",
         estadisticas: "Informes",
-        usuarios: "🛡️ Usuarios"
+        usuarios: "🛡️ Usuarios",
+        calendario: "📅 Calendario"
       };
       const rolLabel = getRol() || "";
-      const primaryOrder = ["dashboard", "asistencias", "lista", "grupos", "estadisticas"];
+      const primaryOrder = ["dashboard", "asistencias", "lista", "grupos", "estadisticas", "calendario"];
       const primaryViews = primaryOrder.filter(view => views.includes(view));
       const secondaryViews = views.filter(view => !primaryViews.includes(view));
       const navButton = view => `<button aria-current="${currentView===view ? "page" : "false"}" onclick="window.__setView('${view}')" class="px-3 py-2 rounded-lg font-bold text-sm nav-btn ${currentView===view?"bg-[#ff6b35] text-white":"bg-orange-50 text-orange-700"}">${labels[view]}</button>`;
@@ -2704,9 +2709,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
             ${currentView==="vistaAnual"   ? renderVistaAnual()   : ""}
             ${currentView==="estadisticas" ? renderEstadisticas() : ""}
             ${currentView==="usuarios"     ? renderUsuarios()     : ""}
+            ${currentView==="calendario" ? `<div id="calendar58-root"></div>` : ""}
           </div>
         </div>`;
       attachListeners();
+      if (currentView === "calendario") calendar58.mount(document.getElementById("calendar58-root"), {
+        key: sanitizeEmailKey(currentUser?.email), coordinator: isCoordinador(), readOnly: isMinisterioLectura(),
+        users: isCoordinador() ? allUsuarios : []
+      });
     }
 
     window.__setView = v => {
@@ -7379,6 +7389,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       if (!puedeVerGrupo(grupoId)) { showToast("🔒 No tienes permiso para imprimir este grupo.", 3000); return; }
       window.print();
     };
+
+    const calendar58 = createCalendar({db,ref,get,set,update,runTransaction,lessons:NOMBRES_LECCIONES_PASOS});
 
     // ── Arrancar: control de sesión ────
     onAuthStateChanged(auth, (user) => {

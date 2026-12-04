@@ -1,0 +1,60 @@
+CR ALAMEDA - VERSIÓN 58 PRELIMINAR / ETAPA CALENDARIO
+==================================================
+Base: versión 57 recibida en home_mejorado.rar. No se ha desplegado en Firebase.
+
+QUÉ INCLUYE
+- Menú Calendario para los roles existentes. Coordinación: borrador mensual/anual,
+  asignación de responsable y suplente, notas privadas, confirmación interna.
+- Vista de líderes: solo meses publicados, próximas asignaciones del mes y
+  confirmación/rechazo de la propia asignación vinculada a su usuario.
+- Calendario desde 05/02/2027 con el catálogo de lecciones de v57, alternando
+  varones (lección, testimonio) y mujeres (lección, testimonio).
+- El 12/02 y el 19/02 quedan provisionales hasta definir la agenda pastoral.
+  Inicialmente se muestra testimonio el 12 e invitado pastoral el 19.
+- 48 viernes hasta 31/12/2027, 47 regulares y uno especial. Quedan tres encuentros
+  sin fecha: testimonio del ciclo 24, lección 25 y testimonio del ciclo 25.
+- Intercambio de encuentros e inserción de especiales/suspensiones (desplazamiento
+  de la secuencia). Los encuentros que no entran en el año se conservan sin fecha.
+- Copiar calendario para WhatsApp, impresión, publicar/retirar por mes.
+- Tres nuevos nodos RTDB con permisos separados: calendario_coordinacion,
+  calendario_lideres, calendario_asignaciones. No se migran fichas históricas.
+- La confirmación propia se guarda separada del borrador. Para cambiar fecha o
+  responsable de un mes ya publicado, editar y volver a publicar ese mes.
+
+PENDIENTE / A VALIDAR
+- Comunicación y Eventos: directorio de teléfonos, importación/sincronización de
+  Google Sheets, cruce de inscripciones, WhatsApp individual y reportes de eventos.
+- No se probó contra Firebase real ni emuladores; tampoco se verificó visualmente
+  el navegador (bloqueado por el entorno). Se hicieron comprobaciones de sintaxis,
+  lógica y flujo simulado local. No usar como versión definitiva sin validación.
+- La publicación es una instantánea mensual. Si dos coordinadores publican al
+  mismo tiempo, puede prevalecer la última publicación. Evitar publicar en paralelo.
+- Confirmaciones de suplentes no se solicitan automáticamente; solo del titular
+  vinculado. No se incorporan feriados ni recesos automáticamente.
+- Los líderes requieren una cuenta y un rol ya autorizado en v57. Quienes no tengan
+  cuenta pueden asignarse por nombre y su confirmación la registra coordinación.
+
+PRUEBA SIN DATOS REALES
+El archivo vista_previa_calendario58.html (si está junto al ZIP) usa datos ficticios
+ y memoria temporal; no conecta a Firebase. También se puede ejecutar:
+  node pruebas/calendario58.test.mjs
+Requiere Node.js 22 o posterior. Las pruebas no sustituyen una prueba de seguridad
+con emuladores ni una prueba de integración real.
+
+ANTES DE PUBLICAR
+1. Guardar una copia del proyecto v57 y exportar un respaldo de Realtime Database.
+2. Probar la versión en un proyecto Firebase de pruebas, configurando sus credenciales
+   públicas de proyecto en index.html y participante.html y usando usuarios de prueba.
+   La configuración original de la copia v58 apunta a producción: no confundirla
+   con un entorno de pruebas. Una preview de Hosting sola no aísla la base de datos.
+3. Revisar las reglas en el emulador o entorno de pruebas. Confirmar: coordinador
+   puede crear/editar/publicar; líder solo ve meses publicados y su respuesta;
+   Ministerio solo lectura no responde; no autenticados no acceden; cuentas no
+   asignadas no acceden; participantes/estadísticas/roles de v57 siguen funcionando.
+4. Recién después de validar y autorizar, desplegar hosting y reglas juntos.
+   Desde cr_deploy, con Firebase CLI, autenticación y proyecto correctos:
+     firebase deploy --only hosting,database --project asistencia-cr-alameda
+   NO ejecutar ese comando para hacer una prueba: publica en producción.
+5. En la aplicación, ingresar como coordinador > Calendario > Crear calendario desde
+   febrero. Asignar personas y publicar el mes que corresponda. No crea datos
+   automáticamente al iniciar sesión. Los líderes recargan para ver el nuevo menú.

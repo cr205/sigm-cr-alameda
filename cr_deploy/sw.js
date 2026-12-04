@@ -1,11 +1,13 @@
 // Service Worker - Registro de Asistencia CR
 // Estrategia: network-first para el HTML (para recibir actualizaciones),
 // cache-first para íconos/estáticos. Firebase maneja sus propias peticiones.
-const CACHE = "asistencia-cr-v57";
+const CACHE = "asistencia-cr-v58";
 const CORE = [
   "./",
   "./index.html",
   "./assets/alameda57.css",
+  "./assets/calendario58.css",
+  "./assets/calendario58.js",
   "./assets/xlsx57.js",
   "./participante.html",
   "./manifest.json",
