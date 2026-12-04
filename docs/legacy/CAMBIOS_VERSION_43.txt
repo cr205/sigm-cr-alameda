@@ -1,0 +1,20 @@
+CAMBIOS — VERSIÓN 43
+
+1. Corrección directa del avance
+- En el detalle del Grupo de Pasos se agregaron selectores de “Cuadernillo actual” y “Lección actual”.
+- El botón “Guardar / corregir avance actual” permite volver al cuadernillo y la lección correctos aunque se haya avanzado de largo.
+- El cambio se refleja inmediatamente en pantalla.
+
+2. Corrección de períodos y fechas
+- Al corregir un período, ahora se respeta el cuadernillo seleccionado.
+- Las lecciones disponibles se ajustan automáticamente al cuadernillo elegido.
+- Se impide guardar combinaciones incorrectas de cuadernillo y lección.
+- Continúa siendo posible corregir las fechas desde/hasta y el nombre de la lección.
+
+3. Asistencias ya guardadas
+- Cuando se corrige un período, las asistencias de esas fechas actualizan automáticamente su cuadernillo, lección y nombre.
+- Si se elimina un período, las asistencias se conservan y solamente se quita esa asignación incorrecta.
+
+4. Actualización
+- La aplicación muestra “Versión 43”.
+- Se renovó el caché del Service Worker a asistencia-cr-v43.

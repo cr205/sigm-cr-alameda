@@ -1,0 +1,15 @@
+CAMBIOS — VERSIÓN 42
+
+1. Visibilidad después de restaurar o reingresar
+- Se corrigió el caso en que el reingreso se guardaba correctamente, pero la persona no aparecía en el listado ni en la asistencia del Grupo de Pasos.
+- Una participación activa guardada vuelve a ser la fuente principal para mostrar al participante en su grupo.
+- Las inasistencias históricas ya no ocultan silenciosamente a una persona que el Coordinador restauró.
+
+2. Control de faltas
+- El límite de faltas continúa funcionando al guardar nuevas asistencias.
+- Las alertas de riesgo y reinicio se conservan.
+- El cambio no borra ni modifica asistencias anteriores.
+
+3. Actualización
+- La aplicación muestra “Versión 42”.
+- Se renovó el caché del Service Worker a asistencia-cr-v42.

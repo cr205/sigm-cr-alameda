@@ -1,0 +1,5 @@
+ALAMEDA · VERSIÓN 57
+Extraé el ZIP en una carpeta nueva. Desde cr_deploy ejecutá:
+firebase deploy --only hosting,database --project asistencia-cr-alameda
+Ingresá primero como Coordinador y abrí Usuarios para actualizar el formato de las asignaciones históricas. Si una cuenta de Cerrado tiene una asignación pendiente, verificá sus grupos y guardala. Los usuarios deben recargar la página tras la publicación.
+Los borradores de asistencia se conservan al cambiar de reunión dentro de la sesión. Las marcas confirmadas se guardan juntas. Los informes y el Excel agregado utilizan la vista y el año elegidos. La cobertura de Pasos se estima con los días semanales y las fechas de grupo disponibles.

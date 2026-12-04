@@ -1,0 +1,22 @@
+CAMBIOS — VERSIÓN 36
+
+ASISTENCIA DE LOS VIERNES
+
+- Primer clic en una celda vacía: Presente (✓).
+- Segundo clic para una persona que no pertenece a Grupo de Pasos/Cerrado:
+  Ausente (✗) directamente, sin preguntas adicionales.
+- Segundo clic para una persona con participación activa en Grupo de Pasos/Cerrado:
+  permite registrar el motivo y decidir si la ausencia es justificada (J) o
+  si cuenta como falta (✗).
+- La planilla propia de Grupo de Pasos conserva la opción de justificar las
+  inasistencias para todos sus integrantes.
+
+INSTALACIÓN
+
+1. Reemplazar la carpeta cr_deploy con la incluida en este ZIP.
+2. Ejecutar dentro de cr_deploy:
+
+   firebase deploy --only hosting
+
+3. Actualizar la aplicación con Ctrl + Shift + R.
+4. Confirmar "Versión 36" en el pie de página.

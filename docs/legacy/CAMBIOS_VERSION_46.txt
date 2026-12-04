@@ -1,0 +1,13 @@
+CAMBIOS DE LA VERSIÓN 46
+
+- Se corrigió el error PERMISSION_DENIED al guardar asistencia en Grupos
+  Abiertos para participantes que todavía figuran como “Nuevos Asistentes”.
+- La aplicación y las reglas de Firebase ahora usan el mismo criterio para
+  determinar quién aparece y quién puede registrarse en la planilla.
+- El Líder de Grupo Abierto solo puede guardar registros de su mismo género.
+- Continúan permitidos los participantes que ya tienen Grupo Abierto asignado.
+- Se mejoró el mensaje mostrado si las reglas de Database no fueron publicadas.
+- Para aplicar esta corrección se debe ejecutar:
+  firebase deploy --only hosting,database
+- La aplicación muestra “Versión 46”.
+- Se renovó el caché del Service Worker a asistencia-cr-v46.

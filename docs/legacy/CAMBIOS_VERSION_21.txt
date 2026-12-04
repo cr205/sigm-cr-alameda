@@ -1,0 +1,70 @@
+VERSIÓN 21 — MUJERES: ADICCIONES/ENOJO, USUARIOS Y ABANDONO
+================================================================
+
+1. LISTADO DE USUARIOS VISIBLE Y ACLARADO
+-----------------------------------------
+El panel Usuarios muestra primero “Usuarios con permisos dentro de la
+aplicación”. Esa lista corresponde al nodo /usuarios de Realtime Database.
+
+Firebase Authentication guarda las cuentas y contraseñas, pero no copia sus
+usuarios automáticamente a /usuarios. Por cada persona deben cumplirse ambos
+pasos con exactamente el mismo correo:
+1. Firebase Console > Authentication > Users: crear la cuenta.
+2. Aplicación > Coordinador > Usuarios: agregar el correo y asignar rol,
+   sector y áreas.
+
+El Portal del Participante quedó debajo de la administración de usuarios para
+que ya no esconda el listado.
+
+2. GRUPOS ABIERTOS DE MUJERES
+-----------------------------
+Las áreas disponibles para mujeres ahora incluyen por separado:
+- Adicciones
+- Enojo
+
+La situación inicial queda en Adicciones. Luego el coordinador puede abrir la
+ficha de cada participante y cambiar solamente a las que correspondan al área
+Enojo.
+
+En Coordinador > Usuarios aparece una tarjeta de organización. Si encuentra la
+denominación anterior “Ira Compulsiva” (o una denominación combinada), ofrece
+el botón:
+
+  Consolidar denominaciones anteriores en Adicciones
+
+El botón pide confirmación, actualiza participantes y permisos de líderes, y
+no borra asistencias. Debe utilizarse una sola vez si la tarjeta lo solicita.
+El historial de viernes acompaña a la persona cuando más adelante se la cambia
+entre Adicciones y Enojo, evitando volver a marcar fechas antiguas.
+
+3. ETIQUETAS Y ABANDONO DE LOS VIERNES
+--------------------------------------
+Las etiquetas de rol, grupo, alerta y abandono de Grupos de Pasos se ocultan
+para quien nunca participó en un Grupo de Pasos.
+
+Las inasistencias de los viernes solo cuentan para alertas o abandono cuando
+la persona:
+- participa actualmente en un Grupo de Pasos, o
+- participó anteriormente (completó, rehízo, quedó fuera o tiene historial).
+
+Las demás personas continúan apareciendo en su planilla de Grupo Abierto y se
+les puede tomar asistencia, pero sus faltas de viernes no las colocan en alerta
+ni abandono.
+
+4. PUBLICACIÓN EN FIREBASE
+--------------------------
+Desde la carpeta que contiene firebase.json ejecuta:
+
+  firebase deploy --only hosting,database
+
+Después:
+1. Cierra y vuelve a abrir la aplicación para recibir la nueva caché.
+2. Entra como Coordinador > Usuarios.
+3. Revisa la lista /usuarios y agrega los correos que estén solo en
+   Authentication.
+4. Si aparece el aviso de denominaciones anteriores, confirma la consolidación
+   en Adicciones.
+5. Cuando quieras dividir el grupo, edita participantes individuales y cambia
+   su Grupo Abierto a Enojo.
+
+Esta actualización no elimina participantes, usuarios ni asistencias.

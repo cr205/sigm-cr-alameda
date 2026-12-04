@@ -1,0 +1,29 @@
+VERSIÓN 50 — CIERRE DE LA ASISTENCIA DE LOS VIERNES
+====================================================
+
+CAMBIO PRINCIPAL
+----------------
+- En la asistencia rápida de los Grupos Abiertos aparece el botón
+  "Completar asistencia del viernes".
+- El cierre queda habilitado el jueves siguiente desde las 12:00, según la
+  hora local del dispositivo.
+- Al confirmar, todas las personas que sigan pendientes se marcan como
+  inasistentes comunes y se guardan junto con las marcas realizadas.
+
+PROTECCIONES
+------------
+- Antes de guardar se informa cuántas personas quedarán inasistentes y se
+  solicita confirmación.
+- No se modifican presencias, ausencias justificadas ni registros guardados.
+- No se incluyen personas antes de su fecha de ingreso.
+- Una reunión suspendida no puede completarse.
+- El cierre toma toda la planilla del viernes, aunque haya una búsqueda activa.
+
+PUBLICACIÓN
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Luego recarga la aplicación y verifica "Versión 50" en el pie.

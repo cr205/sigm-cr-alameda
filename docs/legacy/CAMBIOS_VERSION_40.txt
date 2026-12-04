@@ -1,0 +1,24 @@
+CAMBIOS — VERSIÓN 40
+
+1. Nuevos Asistentes
+- Se agregó una pantalla independiente “Nuevos asistentes”.
+- El seguimiento pendiente ya no alarga la sección de asistencia.
+- Se distinguen los casos que deben revisarse ahora de los que continúan en seguimiento.
+
+2. Asistencia
+- El buscador quedó inmediatamente arriba de la planilla/listado.
+- Los líderes de Grupo Abierto ven solamente los últimos 31 días para cargar asistencia.
+- El coordinador conserva el acceso al historial completo.
+
+3. Vista Anual
+- El código del participante aparece en una columna separada del nombre.
+- Se puede ordenar por nombre o por apellido (última palabra del nombre completo).
+- La exportación a Excel conserva las columnas separadas.
+
+4. Estadísticas
+- Se agregó el gráfico “Recorrido de los participantes”.
+- Incluye: total que llegó, quienes no llegaron a Grupo Abierto, quienes quedaron en Grupo Abierto, quienes llegaron a Pasos/Cerrado, quienes terminaron y quienes sirven en Celebremos.
+
+5. Actualización
+- La aplicación muestra “Versión 40”.
+- Se renovó el caché del Service Worker a asistencia-cr-v40.

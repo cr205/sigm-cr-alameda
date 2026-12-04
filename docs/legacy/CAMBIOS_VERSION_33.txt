@@ -1,0 +1,23 @@
+CAMBIOS VERSION 33
+
+Corrección de conteo por cuadernillo y fechas reales de grupo
+
+1. Reinicio real de faltas por cuadernillo
+   - El límite de 3 faltas se evalúa solo contra el cuadernillo actual del grupo.
+   - Las faltas de cuadernillos anteriores quedan como historial, pero no ocultan ni sacan a la persona en el cuadernillo siguiente.
+   - Al cambiar al siguiente cuadernillo, el conteo activo comienza limpio para ese cuadernillo.
+
+2. Compatibilidad con registros anteriores
+   - Si una asistencia antigua tiene lección 1 a 25, el sistema deriva el cuadernillo desde esa lección.
+   - Esto evita que registros viejos se mezclen en un solo conteo general.
+
+3. Fechas desde el inicio real del grupo
+   - La planilla de Grupo de Pasos muestra reuniones desde la fecha de comienzo real del grupo.
+   - Si un grupo comenzó antes de 2026, el selector de año permite ver esos años anteriores.
+   - Grupo Abierto mantiene el criterio anterior desde 2026.
+
+Publicación:
+
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 33 en el pie de página.

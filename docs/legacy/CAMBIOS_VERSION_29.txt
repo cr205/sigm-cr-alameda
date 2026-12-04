@@ -1,0 +1,28 @@
+CAMBIOS VERSION 29
+
+Corrección para Líder de Grupo de Pasos
+
+1. En el detalle del Grupo de Pasos se agregó el botón:
+   - Tomar asistencia de este grupo
+   - Imprimir planilla
+
+2. En la planilla de asistencia del Grupo de Pasos ahora se muestra claramente:
+   - Inicio del grupo
+   - Guía actual
+   - Lección actual
+   - Día de reunión
+   - Fecha desde / hasta de la lección actual
+   - Resumen de todos los períodos de lecciones registrados
+
+3. Si el usuario no tiene un Grupo de Pasos activo asignado, aparece un aviso explicando:
+   - que debe asignarse desde Coordinador → Usuarios
+   - que el correo de Firebase Authentication no alcanza por sí solo
+   - que los grupos terminados quedan solo para consulta histórica
+
+4. No se cambiaron las reglas de Firebase.
+
+Publicación:
+
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 29 en el pie de página.

@@ -1,0 +1,56 @@
+VERSIÓN 18 — GRUPOS ABIERTOS Y EDICIÓN PERSONAL LIMITADA
+==========================================================
+
+CAMBIOS INCLUIDOS
+-----------------
+1. La asistencia de los viernes ahora se divide por cada Grupo Abierto y por
+   sector: Varones o Mujeres. Un participante aparece solamente en la planilla
+   que coincide con su género y con el campo "Grupo Abierto" de su ficha.
+
+2. El Líder de Grupo Abierto ve una interfaz simplificada. Se ocultan las
+   etiquetas internas de roles, alertas, avance y Grupo de Pasos.
+
+3. Al seleccionar un participante, el Líder de Grupo Abierto puede modificar
+   únicamente:
+   - Nombre completo
+   - Celular
+   - Estado civil
+   - Cantidad de hijos
+
+   Permanecen protegidos: género, fecha de ingreso, asignaciones, Mentor,
+   compañeros, estados, faltas y avance.
+
+4. Las nuevas asistencias y suspensiones de Grupo Abierto guardan también el
+   grupo y el sector. Los registros antiguos continúan mostrándose en el grupo
+   que el participante tenga asignado actualmente.
+
+5. Las reglas de Firebase verifican el sector del líder y el Grupo Abierto del
+   participante. Un Líder de Varones no puede modificar ni marcar a Mujeres, y
+   viceversa.
+
+PUBLICACIÓN OBLIGATORIA EN FIREBASE
+-----------------------------------
+Esta versión modifica la página Y las reglas. Desde una terminal abierta dentro
+de la carpeta cr_deploy ejecuta:
+
+  firebase login
+  firebase use asistencia-cr-alameda
+  firebase deploy --only hosting,database
+
+No publiques solamente Hosting: la edición personal y las suspensiones nuevas
+necesitan también database.rules.json. Si aparece PERMISSION_DENIED, vuelve a
+publicar ambos componentes con el último comando.
+
+CONFIGURACIÓN Y PRUEBA
+----------------------
+1. Entra como Coordinador > Usuarios.
+2. Comprueba que cada Líder de Grupo Abierto tenga asignado "Solo varones" o
+   "Solo mujeres".
+3. Comprueba que cada participante tenga correctamente completos "Género",
+   "¿Participa en Grupo Abierto?" y "Grupo Abierto".
+4. Cierra sesión e ingresa con un Líder de Grupo Abierto.
+5. En Asistencias, abre cada botón de Grupo Abierto y verifica sus integrantes.
+6. En Lista, selecciona una persona, cambia un dato permitido y guarda.
+
+Antes de publicar, se recomienda exportar una copia JSON desde Realtime
+Database > Datos. La actualización no borra participantes ni asistencias.

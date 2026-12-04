@@ -1,0 +1,35 @@
+CELEBREMOS LA RECUPERACIÓN — VERSIÓN 25
+
+CORRECCIONES INCLUIDAS
+
+1. PANEL USUARIOS
+- Al entrar como Coordinador, la aplicación hace una lectura directa y una
+  sincronización en tiempo real de /usuarios.
+- Así no puede quedar anclada solo a la cuenta con la que se inició sesión.
+- El listado conserva la actualización inmediata al agregar o quitar un
+  usuario, y mantiene el botón «Recargar lista» como comprobación manual.
+
+2. EDICIÓN PARA LÍDERES DE GRUPO ABIERTO
+- Los líderes pueden guardar nombre, celular, estado civil e hijos sin que la
+  pantalla se cierre.
+- Cada dato se guarda de forma segura en el campo que autorizan las reglas de
+  Firebase. El resto de la ficha sigue protegido.
+
+3. PRESENTACIÓN
+- El pie ahora dice una sola vez: «App creada por Lumina Digital Lab 2026 —
+  Derechos Reservados · Versión 25».
+- El logo de Celebremos se redujo en el encabezado.
+- El botón «Instalar app» se oculta en computadoras para no cubrir datos. Solo
+  puede aparecer en pantallas de celular compatibles.
+- La página principal y el portal se publican sin caché de navegador para que
+  no continúe apareciendo una interfaz antigua.
+
+PUBLICACIÓN OBLIGATORIA
+
+Desde la carpeta cr_deploy ejecutar:
+
+firebase deploy --only hosting,database
+
+Después abre la aplicación desde el navegador y realiza una recarga completa
+con Ctrl + Shift + R. Si usas la aplicación instalada en el celular, ciérrala y
+vuelve a abrirla para que tome la nueva versión 25.

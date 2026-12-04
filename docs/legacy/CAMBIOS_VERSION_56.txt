@@ -1,0 +1,25 @@
+VERSIÓN 56 · FECHA REAL DE CIERRE DEL GRUPO DE PASOS
+
+Para un grupo activo, ingresá como Coordinador, abrí Grupos de Pasos, elegí
+Terminar, completá Fecha real de finalización y elegí Archivar grupo. La fecha
+queda vacía para que puedas indicar el día en que se terminó el grupo. Se
+permite una fecha pasada desde el comienzo del grupo y hasta hoy.
+
+Si el grupo ya se archivó con una fecha incorrecta, buscá el grupo en Grupos
+Terminados, elegí Corregir datos y fechas y guardá la fecha real de finalización.
+El informe anual ubica el cierre en el año de esa fecha. Los pendientes
+creados al archivar siguen la fecha del grupo. Las asistencias y los resultados
+individuales ya registrados se conservan. Si una participación pendiente
+comienza después del cierre elegido, corregí primero su fecha de inicio en
+el historial del grupo.
+
+Probado con Firebase simulado. El cierre retroactivo se guarda en el año
+correcto, incluso cuando se carga en el año siguiente. Se verificó la corrección
+de grupos ya archivados y la conservación de resultados individuales.
+
+Para actualizar la aplicación, extraé este ZIP y ejecutá desde cr_deploy:
+
+  firebase deploy --only hosting --project asistencia-cr-alameda
+
+Recargá la aplicación y verificá Versión 56 en el pie. El paquete no se publicó
+en Firebase durante la verificación.

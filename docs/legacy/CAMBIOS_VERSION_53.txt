@@ -1,0 +1,26 @@
+VERSIÓN 53 — CIERRE MASIVO DE AUSENTES SOLO PARA COORDINADOR
+============================================================
+
+CAMBIO DE PERMISOS
+------------------
+- El botón "Completar asistencia del viernes" aparece únicamente cuando el
+  usuario ingresó con rol de Coordinador.
+- Solo el coordinador puede convertir en inasistentes a todos los participantes
+  que hayan quedado pendientes.
+- La función también valida nuevamente el rol al ejecutarse para impedir que
+  otro usuario la active manualmente.
+
+SIN CAMBIOS PARA LA CARGA NORMAL
+--------------------------------
+- Los líderes de Grupos Abiertos conservan la posibilidad de marcar presente o
+  ausente a cada persona individualmente.
+- Las asistencias ya guardadas no se modifican.
+
+PUBLICACIÓN
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Luego recarga la aplicación y verifica "Versión 53" en el pie.

@@ -1,0 +1,22 @@
+CELEBREMOS LA RECUPERACIÓN — VERSIÓN 27
+
+ELIMINAR UNA PARTICIPACIÓN CREADA POR ERROR
+
+- Solo el Coordinador verá el botón «🗑️ Eliminar» junto a cada participación
+  dentro del Historial de Grupos de Pasos.
+- Antes de confirmar, la aplicación muestra persona, grupo, rol y fechas.
+- Se elimina solo el ciclo equivocado, no el participante ni sus otras
+  participaciones.
+- Si era la participación activa, también se quita de la planilla de Pasos.
+- Las asistencias asociadas se conservan y se informa cuántas son. Si alguna
+  asistencia fue cargada por error, se elimina por separado desde Asistencias.
+- La acción queda registrada en auditoría con el usuario que la realizó.
+- Un ciclo antiguo eliminado no vuelve a generarse automáticamente.
+
+PUBLICACIÓN
+
+Desde cr_deploy ejecutar:
+
+firebase deploy --only hosting,database
+
+Después usa Ctrl + Shift + R y confirma Versión 27 en el pie.

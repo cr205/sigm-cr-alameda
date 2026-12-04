@@ -1,0 +1,30 @@
+CELEBREMOS LA RECUPERACIÓN — VERSIÓN 26
+
+1. PIE INSTITUCIONAL Y LOGOS
+- Se conserva el logo de Lumina Digital Lab.
+- Se conserva el tamaño original del logo de Celebremos en la barra superior.
+- Se agregó el logo de Celebremos al pie como aplicación construida por Lumina.
+- Se quitó solamente el texto institucional duplicado.
+- El pie muestra: App creada por Lumina Digital Lab 2026 — Derechos Reservados
+  · Versión 26.
+
+2. HISTORIAL DE GRUPOS DE PASOS
+- Cada participación muestra Grupo, rol, fecha de comienzo, fecha de
+  finalización, asistencias, faltas y resultado.
+- «Completó» solo se usa cuando el coordinador lo confirma para esa persona.
+- Terminar un grupo deja sus ciclos en «Pendiente de revisión», no en
+  «Completó» automáticamente.
+- En un grupo terminado puede usarse «Revisar cierres automáticos» para
+  corregir cierres creados por versiones anteriores.
+- El coordinador puede pulsar «Corregir» en cada ciclo para ajustar grupo, rol,
+  fecha de comienzo, fecha de finalización, estado y motivo, sin borrar
+  asistencias.
+- Los grupos terminados permiten corregir también sus fechas de inicio y fin.
+
+PUBLICACIÓN
+
+Desde cr_deploy ejecutar:
+
+firebase deploy --only hosting,database
+
+Después usa Ctrl + Shift + R. El pie debe mostrar Versión 26.

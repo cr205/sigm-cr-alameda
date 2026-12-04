@@ -1,0 +1,33 @@
+CELEBREMOS LA RECUPERACIÓN — VERSIÓN 28
+
+PERÍODOS POR LECCIÓN EN GRUPOS DE PASOS
+
+En cada Grupo de Pasos activo, el líder del grupo o el coordinador puede
+indicar cuánto duró la lección actual:
+
+1. Entra en Grupos y abre «Ver detalles» del Grupo de Pasos.
+2. En Control de avance selecciona la Guía y Lección correspondiente.
+3. Completa «Lección desde» y «Lección hasta».
+4. Pulsa «Guardar período de esta lección».
+
+Cada período queda listado bajo «Períodos de las lecciones». Desde allí se
+pueden corregir fechas, nombre, guía o número de lección. El coordinador puede
+corregir también períodos de grupos ya terminados.
+
+EN ASISTENCIAS
+
+- La cabecera de cada fecha muestra L1, L2, etc., según la lección que estaba
+  vigente en esa semana.
+- Al guardar una asistencia, se archiva automáticamente con la guía, lección,
+  nombre y período correspondiente a su fecha.
+- Las asistencias ya cargadas no se modifican ni se eliminan.
+- La aplicación evita fechas de lecciones superpuestas y períodos fuera de las
+  fechas generales del grupo.
+
+PUBLICACIÓN
+
+Desde la carpeta cr_deploy ejecuta:
+
+firebase deploy --only hosting
+
+Después realiza Ctrl + Shift + R y confirma Versión 28 en el pie de página.

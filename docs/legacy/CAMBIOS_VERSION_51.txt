@@ -1,0 +1,29 @@
+VERSIÓN 51 — REGISTRO DE FALTAS DE VIERNES EN PASOS
+====================================================
+
+CAMBIO PRINCIPAL
+----------------
+- En el detalle de cada Grupo de Pasos se agregó el registro de inasistencias
+  de los viernes.
+- Incluye únicamente a las personas con una participación activa en ese grupo.
+- Muestra el nombre, código, rol y cantidad de faltas de viernes sobre el
+  límite de 9.
+- También muestra a quienes tienen 0 faltas para que el registro esté completo.
+
+CRITERIO DE CÁLCULO
+-------------------
+- Cuenta las inasistencias comunes de Grupo Abierto desde la fecha de inicio de
+  la participación activa en Pasos.
+- Las ausencias justificadas no se cuentan.
+- Las personas que ya no participan del Grupo de Pasos no aparecen.
+- Al alcanzar 9 faltas se destaca "Revisar continuidad" y se conserva la
+  alerta especial del grupo.
+
+PUBLICACIÓN
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Luego recarga la aplicación y verifica "Versión 51" en el pie.

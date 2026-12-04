@@ -1,0 +1,71 @@
+APLICACIÓN CR — VERSIÓN 22
+==========================
+
+HISTORIAL DE PARTICIPACIONES EN GRUPOS DE PASOS
+-----------------------------------------------
+
+1. Cada ingreso a un Grupo de Pasos se guarda como un ciclo independiente:
+   - grupo y rol;
+   - modalidad En proceso o Rehaciendo;
+   - fecha de inicio y fecha de cierre;
+   - resultado del ciclo;
+   - asistencias e inasistencias correspondientes.
+
+2. CIERRE DE UNA PARTICIPACIÓN
+   - Al terminar todo el grupo, los ciclos activos quedan como Completó.
+   - El Coordinador puede cerrar una persona como Completó o Abandonó desde su
+     ficha.
+   - La tercera falta en una Guía cierra ese ciclo como Fuera por faltas.
+   - La persona desaparece de la planilla de Pasos y no admite nuevas marcas.
+   - Se quitan las etiquetas, el rol y la asignación activa.
+
+3. FALTAS POSTERIORES
+   - La persona puede continuar asistiendo al Grupo Abierto de los viernes.
+   - Después del cierre, las inasistencias de viernes ya no generan alertas ni
+     abandono relacionado con Pasos.
+   - Los registros continúan disponibles en reportes y estadísticas.
+
+4. REINGRESO
+   - Editar la ficha.
+   - Marcar que participa en Grupo de Pasos.
+   - Seleccionar grupo, rol y nueva fecha de inicio.
+   - Al guardar se abre un ciclo nuevo con faltas en cero.
+   - Los ciclos anteriores no se borran ni se mezclan con el nuevo.
+
+5. COMPATIBILIDAD
+   - Los registros anteriores se interpretan automáticamente como la primera
+     participación histórica.
+   - Si una ficha ya tiene asistencia en varios grupos anteriores, se reconstruye
+     un ciclo histórico por cada grupo identificado.
+   - Los grupos ya terminados se consideran completados aunque todavía tengan
+     asignaciones antiguas en las fichas.
+   - No se borran participantes, grupos ni asistencias.
+
+6. ESTADÍSTICAS
+   - El detalle de cada grupo muestra participaciones activas y cerradas.
+   - Una misma persona puede aparecer en más de un ciclo.
+   - Se cuentan por separado activos, completados y cierres sin completar.
+   - La ficha personal muestra todos sus ciclos con fechas y asistencia.
+
+PUBLICACIÓN
+-----------
+
+Dentro de la carpeta cr_deploy:
+
+  firebase login
+  firebase use asistencia-cr-alameda
+  firebase deploy --only hosting,database
+
+Después de publicar, cierra completamente la aplicación y vuelve a abrirla.
+El service worker usa la caché v22 para reemplazar la versión instalada.
+
+PRUEBA RECOMENDADA
+------------------
+
+1. Selecciona una persona con participación activa.
+2. Cierra su ciclo como Completó desde la ficha.
+3. Comprueba que ya no aparezca en la planilla de Pasos ni tenga etiquetas.
+4. Marca asistencia de viernes y verifica que no genere alerta de abandono.
+5. Edita la ficha, inicia una nueva participación con fecha actual y guarda.
+6. Comprueba que la ficha muestre dos ciclos y que las faltas del nuevo estén
+   en cero.

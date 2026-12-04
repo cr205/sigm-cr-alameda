@@ -1,0 +1,25 @@
+CAMBIOS VERSION 32
+
+Corrección exclusiva para Coordinador en Grupos de Pasos
+
+1. Participantes fuera del listado activo
+   - En el detalle de cada Grupo de Pasos activo, el Coordinador verá una sección llamada:
+     Corrección de participantes fuera del grupo.
+   - Allí aparecen personas que quedaron fuera, abandonaron, quedaron pendientes de revisión o fueron ocultadas por límite de faltas.
+
+2. Reingreso autorizado
+   - El Coordinador puede reingresar a una persona al mismo Grupo de Pasos.
+   - Se abre una participación nueva con fecha de reingreso.
+   - El historial anterior se conserva para estadísticas.
+   - Los contadores del ciclo nuevo arrancan limpios.
+
+3. Restricción para líderes
+   - Líder de Grupo Cerrado / Grupo de Pasos no ve esta herramienta.
+   - Líder de Grupo Cerrado / Grupo de Pasos no puede reingresar ni corregir ciclos cerrados.
+   - Las reglas de Firebase siguen protegiendo esos cambios sensibles.
+
+Publicación:
+
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 32 en el pie de página.

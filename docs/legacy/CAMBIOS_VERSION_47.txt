@@ -1,0 +1,14 @@
+CAMBIOS DE LA VERSIÓN 47
+
+- Se agregó un catálogo fijo con los nombres de las 25 lecciones de los
+  Grupos de Pasos.
+- El nombre se obtiene automáticamente a partir del número de lección.
+- Todos los grupos muestran los mismos títulos, aunque el nombre no exista en
+  los datos guardados anteriormente.
+- Los nombres se aplican al control de avance, períodos, asistencias,
+  impresión e historial.
+- Al avanzar o retroceder cambia automáticamente el número, el cuadernillo y
+  el nombre correspondiente.
+- Se agregaron instrucciones para cambiar la cuenta activa de Firebase CLI.
+- La aplicación muestra “Versión 47”.
+- Se renovó el caché del Service Worker a asistencia-cr-v47.

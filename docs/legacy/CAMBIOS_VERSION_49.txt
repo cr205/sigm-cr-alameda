@@ -1,0 +1,27 @@
+VERSIÓN 49 — FALTAS DE VIERNES Y SALIDA DE PASOS
+================================================
+
+Alerta de continuidad
+---------------------
+- Al llegar a 9 faltas de viernes aparece un cartel dentro del Grupo de Pasos.
+- El cartel muestra el nombre y la cantidad exacta de faltas.
+- La situación queda para revisión del líder; no se produce una baja automática.
+
+Participantes que salen de Pasos
+--------------------------------
+- Al completar, abandonar o quedar fuera del Grupo de Pasos, la persona pasa
+  automáticamente a la planilla común de los viernes.
+- Las participaciones cerradas anteriormente también aparecen de inmediato en
+  la planilla del viernes, aunque su ficha antigua no tuviera activado ese campo.
+- Conserva su historial completo del Grupo de Pasos.
+- Al marcar una inasistencia de viernes ya no se pregunta motivo ni si es
+  justificada, porque ya no pertenece al grupo cerrado.
+
+Publicación
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Luego actualiza la página y verifica “Versión 49”.

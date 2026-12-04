@@ -1,0 +1,33 @@
+VERSIÓN 34 — NUEVOS ASISTENTES, BIENVENIDA Y BUSCADOR
+
+1. El alta de una persona nueva genera una sola asistencia inicial:
+   - tipo: Bienvenida
+   - grupo temporal: Nuevos Asistentes
+   - marca visible en la planilla: B
+
+2. Ya no se crea automáticamente una asistencia de Grupo Abierto el mismo día
+   del alta. Esto evita que la persona figure como si hubiera asistido a un
+   grupo que todavía no visitó.
+
+3. A la semana del ingreso, el Coordinador ve en la planilla de Grupo Abierto
+   el panel "Seguimiento de Nuevos Asistentes" y puede:
+   - asignar el Grupo Abierto real; o
+   - indicar que continúa en Nuevos Asistentes para volver a consultar en 7 días.
+
+4. Los registros anteriores marcados como primera vez y sin grupo también se
+   reconocen como Nuevos Asistentes, sin borrar su historial.
+
+5. La planilla de asistencia incorpora un buscador por nombre, código, celular
+   o grupo.
+
+6. Si Bienvenida registra a una persona mientras otra líder está tomando
+   asistencia, la fila y la marca B aparecen en vivo sin volver al comienzo
+   ni perder la posición de la planilla.
+
+7. La marca B también se muestra en la Vista Anual y en la exportación de esa
+   tabla, diferenciada de una asistencia común de Grupo Abierto.
+
+PUBLICACIÓN
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 34 en el pie de página.

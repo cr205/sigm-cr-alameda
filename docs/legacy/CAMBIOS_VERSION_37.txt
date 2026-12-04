@@ -1,0 +1,25 @@
+CAMBIOS — VERSIÓN 37
+
+ELIMINACIÓN DE PARTICIPANTES
+
+- El Coordinador ahora puede abrir la ficha de un participante y usar el botón
+  rojo "Eliminar participante".
+- La confirmación exige escribir ELIMINAR para evitar borrados accidentales.
+- Al confirmar se eliminan de forma conjunta:
+  * la ficha del participante;
+  * todas sus asistencias;
+  * sus participaciones de Grupo de Pasos guardadas dentro de la ficha;
+  * su invitación y solicitud del portal, si existen.
+- Se conserva una constancia mínima en el registro de auditoría con el nombre,
+  código, cantidades eliminadas, usuario responsable y fecha del borrado.
+- Ningún otro rol puede ver ni utilizar esta función.
+
+INSTALACIÓN
+
+1. Reemplazar la carpeta cr_deploy con la incluida en este ZIP.
+2. Ejecutar dentro de cr_deploy:
+
+   firebase deploy --only hosting
+
+3. Actualizar la aplicación con Ctrl + Shift + R.
+4. Confirmar "Versión 37" en el pie de página.

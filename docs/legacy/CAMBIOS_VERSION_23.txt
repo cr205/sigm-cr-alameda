@@ -1,0 +1,26 @@
+CELEBREMOS LA RECUPERACION — VERSION 23
+
+ASISTENCIA DE GRUPOS ABIERTOS POR GENERO
+
+1. La asistencia semanal de los viernes vuelve a funcionar con una sola
+   planilla de Varones y una sola planilla de Mujeres.
+2. Una líder de Grupo Abierto de Mujeres ve y registra a todas las mujeres de
+   Grupo Abierto. Un líder de Varones hace lo mismo solo con los varones.
+3. Ya no es necesario mover participantes ni asignar áreas a las cuentas de
+   líderes para poder tomar asistencia.
+4. Adicciones, Enojo y las demás áreas permanecen en la ficha de cada
+   participante para las estadísticas y la Vista Anual. No se modifican ni se
+   eliminan datos anteriores.
+5. Los registros históricos de asistencia por área continúan visibles en la
+   planilla unificada de su género y no se duplican.
+6. Firebase ahora autoriza a los líderes de Grupo Abierto por género, tanto
+   para asistencia como para las ediciones personales permitidas y las
+   suspensiones de reuniones.
+
+PUBLICACION OBLIGATORIA
+
+Desde la carpeta cr_deploy ejecutar:
+
+firebase deploy --only hosting,database
+
+Luego cerrar sesión, volver a ingresar y actualizar la aplicación.

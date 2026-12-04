@@ -1,0 +1,129 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "participantes": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura' || (query.equalTo != null && ((root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && query.orderByChild === 'genero' && query.equalTo === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val()) || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && (query.orderByChild === 'grupoAsignado' || query.orderByChild === 'ultimoGrupoPasos') && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(query.equalTo).val() === true))))",
+      "$participanteId": {
+        ".write": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && data.child('grupoAsignado').isString() && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(data.child('grupoAsignado').val()).val() === true && newData.exists() && (newData.child('grupoAsignado').val() === data.child('grupoAsignado').val() || newData.child('grupoAsignado').val() === '')) || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida' && !data.exists() && newData.child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val() && newData.child('esPrimeraVez').val() === true && newData.child('participaGrupoAbierto').val() === false && newData.child('participaGrupoPasos').val() === false && newData.child('grupoAsignado').val() === '' && newData.child('grupoAbierto').val() === '' && newData.child('rolGrupoPasos').val() === 'ninguno'))",
+        ".validate": "newData.hasChildren(['nombre','genero']) && (data.exists() || newData.hasChildren(['fechaIngreso','esPrimeraVez'])) && newData.child('nombre').isString() && newData.child('nombre').val().length >= 2 && newData.child('nombre').val().length <= 120 && (newData.child('genero').val() === 'Hombre' || newData.child('genero').val() === 'Mujer') && (!newData.child('fechaIngreso').exists() || newData.child('fechaIngreso').isString())",
+        "nombre": {
+          ".write": "auth != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && root.child('participantes').child($participanteId).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val() && (root.child('participantes').child($participanteId).child('participaGrupoAbierto').val() === true || (root.child('participantes').child($participanteId).child('grupoAbierto').isString() && root.child('participantes').child($participanteId).child('grupoAbierto').val().length > 0))",
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 120"
+        },
+        "celular": {
+          ".write": "auth != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && root.child('participantes').child($participanteId).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val() && (root.child('participantes').child($participanteId).child('participaGrupoAbierto').val() === true || (root.child('participantes').child($participanteId).child('grupoAbierto').isString() && root.child('participantes').child($participanteId).child('grupoAbierto').val().length > 0))",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "estadoCivil": {
+          ".write": "auth != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && root.child('participantes').child($participanteId).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val() && (root.child('participantes').child($participanteId).child('participaGrupoAbierto').val() === true || (root.child('participantes').child($participanteId).child('grupoAbierto').isString() && root.child('participantes').child($participanteId).child('grupoAbierto').val().length > 0))",
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "hijos": {
+          ".write": "auth != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && root.child('participantes').child($participanteId).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val() && (root.child('participantes').child($participanteId).child('participaGrupoAbierto').val() === true || (root.child('participantes').child($participanteId).child('grupoAbierto').isString() && root.child('participantes').child($participanteId).child('grupoAbierto').val().length > 0))",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 30"
+        }
+      },
+      ".indexOn": [
+        "genero",
+        "grupoAsignado",
+        "ultimoGrupoPasos"
+      ]
+    },
+    "asistencias": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura' || (query.equalTo != null && ((root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && query.orderByChild === 'participanteId' && root.child('participantes').child(query.equalTo).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val()) || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && ((query.orderByChild === 'grupoId' && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(query.equalTo).val() === true) || (query.orderByChild === 'participanteId' && root.child('participantes').child(query.equalTo).child('grupoAsignado').isString() && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(root.child('participantes').child(query.equalTo).child('grupoAsignado').val()).val() === true))))))",
+      "$asistenciaId": {
+        ".write": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && !data.exists() && newData.child('tipoAsistencia').val() === 'Grupo Abierto' && root.child('participantes').child(newData.child('participanteId').val()).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val() && (root.child('participantes').child(newData.child('participanteId').val()).child('participaGrupoAbierto').val() === true || (root.child('participantes').child(newData.child('participanteId').val()).child('grupoAbierto').isString() && root.child('participantes').child(newData.child('participanteId').val()).child('grupoAbierto').val().length > 0) || root.child('participantes').child(newData.child('participanteId').val()).child('pendienteAsignacionGrupo').val() === true || (root.child('participantes').child(newData.child('participanteId').val()).child('esPrimeraVez').val() === true && root.child('participantes').child(newData.child('participanteId').val()).child('pendienteAsignacionGrupo').val() !== false && (!root.child('participantes').child(newData.child('participanteId').val()).child('grupoAbierto').exists() || root.child('participantes').child(newData.child('participanteId').val()).child('grupoAbierto').val() === '') && root.child('participantes').child(newData.child('participanteId').val()).child('participaGrupoPasos').val() !== true)) && newData.child('generoGrupoAbierto').val() === root.child('participantes').child(newData.child('participanteId').val()).child('genero').val()) || ((root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && newData.child('grupoId').isString() && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(newData.child('grupoId').val()).val() === true) && !data.exists() && newData.child('tipoAsistencia').val() === 'Grupo de Pasos' && root.child('participantes').child(newData.child('participanteId').val()).child('grupoAsignado').val() === newData.child('grupoId').val() && (root.child('participantes').child(newData.child('participanteId').val()).child('participaGrupoPasos').val() === true || !root.child('participantes').child(newData.child('participanteId').val()).child('participaGrupoPasos').exists()) && root.child('participantes').child(newData.child('participanteId').val()).child('grupoPasos').val() !== 'Fuera por faltas') || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida' && !data.exists() && (newData.child('tipoAsistencia').val() === 'Bienvenida' || newData.child('tipoAsistencia').val() === 'Grupo Abierto') && newData.child('estado').val() === 'Asistió' && root.child('participantes').child(newData.child('participanteId').val()).child('genero').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val()))",
+        ".validate": "(!newData.exists() || (newData.hasChildren(['participanteId','fecha','tipoAsistencia','estado']) && newData.child('participanteId').isString() && newData.child('fecha').isString() && (newData.child('tipoAsistencia').val() === 'Bienvenida' || newData.child('tipoAsistencia').val() === 'Grupo Abierto' || newData.child('tipoAsistencia').val() === 'Grupo de Pasos') && (newData.child('estado').val() === 'Asistió' || newData.child('estado').val() === 'Inasistencia'))) && (!data.exists() || !newData.exists() || !$asistenciaId.beginsWith('r_') || (data.child('estado').val() === newData.child('estado').val() && data.child('participanteId').val() === newData.child('participanteId').val() && data.child('fecha').val() === newData.child('fecha').val()))"
+      },
+      ".indexOn": [
+        "participanteId",
+        "grupoId"
+      ]
+    },
+    "grupos_pasos": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura')",
+      "$grupoId": {
+        ".write": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child($grupoId).val() === true))",
+        ".read": "auth != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child($grupoId).val() === true"
+      }
+    },
+    "audit_log": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')",
+      ".write": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')"
+    },
+    "reuniones_suspendidas": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura' || (query.equalTo != null && ((root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && query.orderByChild === 'generoGrupoAbierto' && query.equalTo === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val()) || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && query.orderByChild === 'grupoId' && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(query.equalTo).val() === true))))",
+      "$suspensionId": {
+        ".write": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || (root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' && ((!data.exists() && newData.child('tipoAsistencia').val() === 'Grupo Abierto' && newData.child('generoGrupoAbierto').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val()) || (!newData.exists() && data.child('tipoAsistencia').val() === 'Grupo Abierto' && data.child('generoGrupoAbierto').val() === root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('generoAcceso').val()))) || ((root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' && ((newData.child('grupoId').isString() && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(newData.child('grupoId').val()).val() === true) || (data.child('grupoId').isString() && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('grupos').child(data.child('grupoId').val()).val() === true))) && ((!data.exists() && newData.child('tipoAsistencia').val() === 'Grupo de Pasos') || (!newData.exists() && data.child('tipoAsistencia').val() === 'Grupo de Pasos'))))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['fecha','tipoAsistencia','motivo']) && newData.child('fecha').isString() && newData.child('motivo').isString() && newData.child('motivo').val().length >= 2 && newData.child('motivo').val().length <= 200)"
+      },
+      ".indexOn": [
+        "grupoId",
+        "generoGrupoAbierto"
+      ]
+    },
+    "invitaciones_participantes": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || (auth.token.email != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      "$emailKey": {
+        ".read": "auth != null && auth.token.email != null && auth.token.email_verified === true && $emailKey === auth.token.email.toLowerCase().replace('.', ',')",
+        ".write": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || (auth.token.email != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['email','participanteId','nombre','codigoParticipante','activo','actualizadoEn','actualizadoPor']) && newData.child('email').isString() && newData.child('email').val().length <= 180 && newData.child('participanteId').isString() && newData.child('nombre').isString() && newData.child('nombre').val().length <= 120 && newData.child('codigoParticipante').isString() && newData.child('codigoParticipante').val().length <= 40 && newData.child('activo').isBoolean() && newData.child('actualizadoEn').isNumber() && newData.child('actualizadoPor').isString())"
+      }
+    },
+    "portal_participantes": {
+      ".read": "auth != null && (auth.token.email === 'celebremosmdz@gmail.com' || (auth.token.email != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        ".write": "auth != null && ((auth.token.email === 'celebremosmdz@gmail.com' || (auth.token.email != null && root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')) || (auth.uid === $uid && auth.token.email != null && auth.token.email_verified === true && root.child('invitaciones_participantes').child(auth.token.email.toLowerCase().replace('.', ',')).child('activo').val() === true && newData.child('participanteId').val() === root.child('invitaciones_participantes').child(auth.token.email.toLowerCase().replace('.', ',')).child('participanteId').val() && newData.child('email').val() === auth.token.email.toLowerCase() && newData.child('nombre').val() === root.child('invitaciones_participantes').child(auth.token.email.toLowerCase().replace('.', ',')).child('nombre').val() && newData.child('codigoParticipante').val() === root.child('invitaciones_participantes').child(auth.token.email.toLowerCase().replace('.', ',')).child('codigoParticipante').val() && newData.child('estadoRevision').val() === 'pendiente' && !newData.child('confirmadoEn').exists() && !newData.child('confirmadoPor').exists()))",
+        ".validate": "!newData.exists() || newData.hasChildren(['participanteId','email','nombre','codigoParticipante','nombreMentor','companero1','companero2','companero3','estadoRevision','actualizadoEn'])",
+        "participanteId": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 180"
+        },
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+        },
+        "codigoParticipante": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "nombreMentor": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "companero1": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "companero2": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "companero3": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "estadoRevision": {
+          ".validate": "newData.val() === 'pendiente' || newData.val() === 'confirmado'"
+        },
+        "actualizadoEn": {
+          ".validate": "newData.isNumber()"
+        },
+        "confirmadoEn": {
+          ".validate": "newData.isNumber()"
+        },
+        "confirmadoPor": {
+          ".validate": "newData.isString() && newData.val().length <= 180"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "usuarios": {
+      ".read": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')",
+      "$emailKey": {
+        ".read": "auth != null && auth.token.email != null && ($emailKey === auth.token.email.toLowerCase().replace('.', ',') || auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')",
+        ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')"
+      }
+    }
+  }
+}

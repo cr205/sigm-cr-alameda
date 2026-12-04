@@ -1,0 +1,600 @@
+ACTUALIZACIÓN DE LA APLICACIÓN EN FIREBASE
+==========================================
+
+IMPORTANTE: publicar estos archivos no elimina los participantes ni las
+asistencias existentes. De todos modos, realiza primero una copia de seguridad.
+
+1. COPIA DE SEGURIDAD
+---------------------
+- Entra en https://console.firebase.google.com/
+- Abre el proyecto asistencia-cr-alameda.
+- Ve a Compilación > Realtime Database > Datos.
+- Abre el menú de tres puntos y elige Exportar JSON.
+
+2. PUBLICAR LAS REGLAS DE SEGURIDAD
+-----------------------------------
+Opción desde Firebase Console:
+- Ve a Realtime Database > Reglas.
+- Abre database.rules.json de esta carpeta.
+- Copia todo su contenido y reemplaza las reglas del editor.
+- Presiona Publicar.
+
+Opción desde una terminal abierta dentro de cr_deploy:
+  firebase login
+  firebase use asistencia-cr-alameda
+  firebase deploy --only database
+
+3. PUBLICAR LA PÁGINA ACTUALIZADA
+---------------------------------
+Desde una terminal abierta dentro de cr_deploy:
+  firebase deploy --only hosting
+
+Para publicar página y reglas juntas:
+  firebase deploy --only hosting,database
+
+25. VERSIÓN 25 — CORRECCIONES FINALES
+--------------------------------------
+- El panel Usuarios vuelve a consultar directamente /usuarios al iniciar la
+  administración, además de mantener la sincronización en tiempo real.
+- El líder de Grupo Abierto guarda los datos personales permitidos sin cerrar
+  la pantalla.
+- El pie institucional muestra una sola línea y la versión actual.
+- En computadora, el botón «Instalar app» permanece oculto para no tapar la
+  información.
+
+Publica siempre la página y las reglas juntas:
+
+  firebase deploy --only hosting,database
+
+Después usa Ctrl + Shift + R en el navegador para cargar Versión 25.
+
+46. VERSIÓN 46 — PERMISO DE ASISTENCIA PARA NUEVOS ASISTENTES
+----------------------------------------------------------------
+- El Líder de Grupo Abierto puede guardar la asistencia de una persona de su
+  mismo género que todavía figure temporalmente en “Nuevos Asistentes”.
+- Se mantiene bloqueado el acceso a participantes del otro género.
+- La corrección requiere publicar obligatoriamente Hosting y Database juntos:
+
+  firebase deploy --only hosting,database
+
+- Si se publica solamente Hosting, Firebase continuará mostrando
+  PERMISSION_DENIED aunque la pantalla indique Versión 46.
+
+26. VERSIÓN 26 — HISTORIAL REAL DE GRUPOS DE PASOS
+---------------------------------------------------
+- El pie conserva el logo de Lumina Digital Lab, incluye el logo de
+  Celebremos y muestra Versión 26 sin texto duplicado.
+- Cada participación de Pasos permite consultar y corregir el grupo, rol,
+  inicio, finalización y resultado real.
+- «Completó» ya no se asigna solamente porque el grupo haya sido terminado.
+- Los cierres automáticos anteriores se pueden pasar a «Pendiente de revisión»
+  desde el detalle del grupo terminado.
+
+Publica siempre Hosting y Database juntos:
+
+  firebase deploy --only hosting,database
+
+Después usa Ctrl + Shift + R y confirma Versión 26 en el pie.
+
+27. VERSIÓN 27 — ELIMINAR PARTICIPACIÓN DE PASOS
+------------------------------------------------
+El Coordinador puede abrir la ficha del participante y, en «Historial de
+Grupos de Pasos», pulsar «🗑️ Eliminar» en la participación creada de más.
+
+La confirmación muestra los datos del ciclo. Se elimina solamente esa
+participación; no se borra el participante, sus otros ciclos ni las
+asistencias. Si una asistencia también fue cargada por error, elimínala desde
+la pestaña Asistencias. La eliminación queda guardada en auditoría.
+
+Después de publicar, confirma Versión 27 en el pie.
+
+28. SINCRONIZACION DEL LISTADO DE USUARIOS
+-------------------------------------------
+La versión 24 corrige el panel Usuarios para que no se quede anclado en una
+sola cuenta. El Coordinador usa una lectura global única de /usuarios y el
+listado se actualiza inmediatamente al agregar o quitar un permiso.
+
+También se agrega el botón "Recargar lista". Si la base no puede devolver el
+listado completo, la aplicación mostrará el error en pantalla.
+
+Publica obligatoriamente Hosting y Database juntos:
+
+  firebase deploy --only hosting,database
+
+Si anteriormente publicaste solo Hosting, vuelve a ejecutar este último comando:
+la configuración ya fue corregida para enviar también database.rules.json.
+
+4. VERIFICACIÓN
+---------------
+- Bienvenida: solo ve Nuevo Participante y campos básicos.
+- Coordinador: ve Editar en cada Grupo de Pasos.
+- Cierre de sesión: el siguiente usuario comienza en su pantalla inicial.
+- Estadísticas: el botón Imprimir genera una hoja A4 horizontal sin menús.
+
+6. REUNIONES SUSPENDIDAS
+------------------------
+En Asistencias, selecciona la fecha y pulsa "Suspender / Reactivar". Escribe el
+motivo, por ejemplo "Viento Zonda". La columna mostrará una S y no contará como
+inasistencia. El mismo botón permite reactivar una reunión marcada por error.
+
+Al marcar presente o ausente, la planilla conserva la columna y la posición en
+pantalla; ya no vuelve al comienzo.
+
+5. USUARIOS
+-----------
+Cada correo asignado en el panel Usuarios de la aplicación también debe existir
+en Firebase Authentication > Users, escrito exactamente de la misma manera.
+
+Al registrar un participante nuevo, la aplicación lo marca automáticamente
+como presente en Bienvenida y en la planilla de Grupo Abierto para su fecha de
+ingreso. No es necesario volver a marcarlo manualmente.
+
+7. ASIGNAR VARONES O MUJERES A CADA LÍDER
+-----------------------------------------
+Después de publicar, entra como Coordinador en Usuarios. Edita cada Líder de
+Grupo Abierto y cada Líder de Bienvenida y selecciona "Solo varones" o "Solo
+mujeres". Hasta completar esa asignación, el usuario no tendrá definido qué
+participantes debe atender.
+
+8. IMPRIMIR ASISTENCIA DE GRUPOS DE PASOS
+-----------------------------------------
+El Coordinador y cada Líder de Grupo Cerrado pueden abrir Asistencias,
+seleccionar uno de sus Grupos de Pasos y pulsar "Imprimir asistencia del
+grupo". La impresión incluye solamente la planilla del grupo seleccionado,
+con su nombre, guía de participantes, lección, año y fecha de impresión.
+
+El botón también aparece directamente en cada tarjeta de Grupo de Pasos. Al
+pulsarlo, la aplicación abre la planilla correspondiente y muestra la ventana
+de impresión automáticamente.
+
+9. CONTROL DE AVANCE DE LAS LECCIONES
+-------------------------------------
+En el detalle de cada Grupo de Pasos aparece el sector "Control de avance".
+Allí el Coordinador o el Líder de Grupo Cerrado asignado puede:
+
+- Escribir el nombre de la lección y pulsar Guardar.
+- Avanzar o retroceder con "+ Lección" y "- Lección".
+- Avanzar o retroceder entre las Guías de Participantes 1 a 4.
+
+Al cambiar de lección se limpia el nombre anterior. Al cambiar de guía, la
+lección vuelve a la número 1.
+
+10. LÍMITE DE FALTAS POR GUÍA
+-----------------------------
+La asistencia queda vinculada a la Guía de Participantes que aparece en el
+Control de avance. Cada guía admite como máximo 2 faltas por participante.
+Cuando se guarda la tercera falta dentro de una misma guía, la aplicación:
+
+- Muestra un aviso con el nombre del participante.
+- Lo quita automáticamente del Grupo de Pasos.
+- Conserva el historial y registra en qué guía quedó fuera.
+
+Las faltas se calculan por separado en cada guía; no se suman las faltas de
+una guía con las de otra.
+
+11. BLOQUEO SEGÚN FECHA DE INGRESO
+----------------------------------
+Al crear o editar un participante, el Coordinador o el Líder de Bienvenida
+debe indicar la "Fecha de ingreso (día que inicia)".
+
+En las planillas de asistencia, todas las reuniones anteriores a esa fecha
+aparecen en gris con un candado y no se pueden marcar. La fecha de ingreso y
+las posteriores quedan habilitadas normalmente. Los días bloqueados no cuentan
+como faltas. La Vista Anual también muestra esos días con un candado.
+
+12. REMARCADO AL TOMAR ASISTENCIA
+---------------------------------
+Al pasar el cursor sobre una celda de asistencia, se remarca en color naranja
+toda la fila del participante y la celda exacta. En celulares, el remarcado
+queda visible al tocar la celda. Esto permite comprobar el nombre y la fecha
+antes de continuar marcando presentes o ausentes.
+
+13. SALIDA AUTOMÁTICA DEL GRUPO DE PASOS
+----------------------------------------
+Cuando un participante alcanza la tercera falta dentro de una misma Guía de
+Participantes, queda fuera del Grupo de Pasos inmediatamente. La aplicación:
+
+- Lo oculta del detalle y de la planilla de asistencia del grupo.
+- Impide guardar presentes o ausentes posteriores a la tercera falta.
+- Conserva todas sus asistencias anteriores en el historial general.
+- Registra el grupo, la guía, la fecha y el motivo de la salida.
+
+Las reglas de Firebase también impiden crear nuevas asistencias de Grupo de
+Pasos para una persona que ya no esté activa y asignada a ese grupo.
+
+14. FECHA DE COMIENZO DEL GRUPO DE PASOS
+----------------------------------------
+Al crear o editar un Grupo de Pasos, el Coordinador debe completar la "Fecha
+de comienzo del Grupo de Pasos". Para los grupos que ya existen, entra en
+Grupos de Pasos > Editar, coloca la fecha real y guarda los cambios.
+
+En la planilla, todas las reuniones anteriores al comienzo del grupo aparecen
+bloqueadas y no cuentan como faltas. Si un participante ingresó después, se
+aplica la fecha posterior entre su ingreso individual y el comienzo del grupo.
+La fecha también aparece en las tarjetas, el detalle y la impresión del grupo.
+
+15. COMPATIBILIDAD CON GRUPOS CREADOS ANTERIORMENTE
+--------------------------------------------------
+Los grupos creados antes de incorporar la fecha de comienzo pueden no tener
+campos como "fechaTerminado". La aplicación completa valores válidos y elimina
+propiedades indefinidas antes de guardar, evitando el error "value argument
+contains undefined" al editar un grupo antiguo.
+
+16. CÓDIGO DE PARTICIPANTE Y POSIBLES DUPLICADOS
+------------------------------------------------
+Cada participante recibe automáticamente un código estable, por ejemplo
+"CR-2026-7STUHT". Los participantes cargados anteriormente también muestran
+un código calculado desde su identificador existente, sin necesidad de volver
+a crearlos.
+
+Al escribir el nombre o celular de una persona, la aplicación busca
+coincidencias y muestra una advertencia antes de guardar. El Coordinador puede
+cancelar para revisar la ficha existente o confirmar que se trata de otra
+persona con el mismo nombre. En la Lista de Participantes, las coincidencias
+aparecen con la etiqueta "Posible duplicado".
+
+El Líder de Bienvenida conserva su privacidad limitada: no recibe una lista de
+otros participantes. Si desde Bienvenida se crea una ficha coincidente, el
+Coordinador verá la advertencia al revisar la Lista de Participantes.
+
+17. PORTAL DEL PARTICIPANTE: MENTOR Y TRES COMPAÑEROS
+-----------------------------------------------------
+Esta etapa incorpora participante.html, un portal separado de la aplicación
+de líderes. Cada participante ingresa con un enlace enviado a su correo, sin
+contraseña, y solo puede escribir cuatro datos: el nombre de su Mentor y los
+nombres de tres Compañeros de Rendición de Cuentas.
+
+ACTIVACIÓN ÚNICA EN FIREBASE:
+- En Security > Authentication > Sign-in method, abre Email/Password.
+- Mantén Email/Password habilitado para los líderes.
+- Habilita también Email link (passwordless sign-in) y guarda.
+- En Authentication > Settings > Authorized domains, verifica el dominio de
+  Firebase Hosting. Si usas un dominio propio, agrégalo allí.
+- Publica Hosting y reglas juntas desde la carpeta cr_deploy:
+
+  firebase deploy --only hosting,database
+
+USO DEL COORDINADOR:
+1. Edita la ficha del participante.
+2. En "Acceso al Portal del Participante", asigna un correo real y diferente
+   para esa persona.
+3. Abre Usuarios > Portal del Participante y copia el enlace.
+4. Envíale el enlace al participante.
+5. Cuando aparezca una solicitud Pendiente, revisa los nombres y pulsa
+   "Confirmar datos". Recién entonces se copian a la ficha oficial.
+
+SEGURIDAD:
+- Cada acceso queda identificado por el uid único de Firebase Authentication.
+- El enlace verifica que la persona tenga acceso real al correo asignado.
+- El participante no puede leer otros participantes ni acceder a asistencias,
+  faltas, grupos, roles o estadísticas.
+- Las reglas limitan la escritura a su propio registro del portal.
+- Si el coordinador quita o cambia el correo de la ficha, el acceso anterior
+  deja de poder enviar modificaciones.
+- Los participantes sin correo continúan siendo cargados por el coordinador.
+
+18. PANTALLA HORIZONTAL Y PIE INSTITUCIONAL
+-------------------------------------------
+La aplicación instalada ya no queda bloqueada en vertical. En Asistencias, el
+teléfono puede girarse a horizontal para mostrar una columna de nombres más
+compacta y mayor espacio para las fechas. También aparece el botón "Ampliar
+planilla", que intenta usar pantalla completa y orientación horizontal cuando
+el navegador lo permite.
+
+La aplicación principal y el Portal del Participante muestran el logo y el pie:
+"Aplicación creada en 2026 por Lumina Digital Lab - © 2026 Lumina Digital Lab.
+Todos los derechos reservados".
+
+19. ASISTENCIA DIVIDIDA POR GRUPO ABIERTO Y EDICIÓN LIMITADA
+------------------------------------------------------------
+La planilla de los viernes se divide por nombre de Grupo Abierto y por sector
+de Varones o Mujeres. El participante aparece en la planilla que coincide con
+los campos Género y Grupo Abierto de su ficha.
+
+El Líder de Grupo Abierto ve una lista simplificada, sin etiquetas internas de
+roles, alertas ni avance. Al seleccionar una persona puede actualizar solamente
+nombre, celular, estado civil y cantidad de hijos. Género, fecha de ingreso,
+grupos, Mentor, compañeros y avance continúan protegidos por la interfaz y por
+database.rules.json.
+
+Para activar esta mejora es obligatorio publicar Hosting y Database juntos:
+
+  firebase deploy --only hosting,database
+
+Después, verifica en Coordinador > Usuarios que cada Líder de Grupo Abierto
+tenga asignado "Solo varones" o "Solo mujeres". Consulta también el archivo
+CAMBIOS_VERSION_18.txt para realizar la prueba completa.
+
+20. ACCESO PARA OTRO MINISTERIO — SOLO LECTURA
+-----------------------------------------------
+El rol "Ministerio — Solo lectura" permite consultar la Lista de Participantes
+y todas las planillas de asistencia, sin crear ni modificar información.
+
+La ficha de consulta muestra únicamente nombre, código, género, grupos e
+historial de asistencia. No muestra teléfono, estado civil, hijos, Mentor,
+compañeros, defectos ni hábitos. Tampoco permite marcar celdas, suspender
+reuniones, borrar, imprimir o acceder a los paneles administrativos.
+
+Para entregarlo:
+1. Crea la cuenta en Firebase Authentication > Users.
+2. Entra como Coordinador > Usuarios.
+3. Asigna al mismo correo el rol "Ministerio — Solo lectura".
+4. Publica la página y las reglas juntas:
+
+  firebase deploy --only hosting,database
+
+Consulta CAMBIOS_VERSION_19.txt para la lista completa de permisos.
+
+21. USUARIOS Y GRUPOS ABIERTOS POR ÁREA DE RECUPERACIÓN
+-------------------------------------------------------
+Firebase Authentication y el panel Usuarios de la aplicación cumplen tareas
+diferentes. Authentication guarda el correo y la contraseña; el panel Usuarios
+guarda el rol, el sector y las áreas permitidas. Crear una cuenta solamente en
+Authentication no hace que aparezca automáticamente en el listado de la app.
+
+Para cada Líder de Grupo Abierto:
+1. Verifica que su cuenta exista en Firebase Authentication > Users.
+2. Entra en la aplicación como Coordinador y abre Usuarios.
+3. Agrega exactamente el mismo correo.
+4. Selecciona "Líder de Grupo Abierto".
+5. Selecciona "Solo varones" o "Solo mujeres".
+6. Marca una o más áreas de recuperación y guarda.
+
+Desde esta versión, el líder solo puede abrir las planillas, modificar los
+datos personales permitidos y registrar o suspender reuniones de las áreas que
+le fueron asignadas. Las reglas de Firebase verifican el área antes de aceptar
+una escritura.
+
+Si el panel no puede leer el listado completo, mostrará un aviso rojo. En ese
+caso publica Hosting y Database juntos y vuelve a iniciar sesión:
+
+  firebase deploy --only hosting,database
+
+Consulta CAMBIOS_VERSION_20.txt para la prueba completa.
+
+22. MUJERES EN ADICCIONES, ENOJO FUTURO Y ABANDONO DE VIERNES
+-------------------------------------------------------------
+El sector de mujeres ofrece ahora Adicciones y Enojo como áreas separadas. La
+situación inicial queda en Adicciones; después el coordinador puede editar las
+fichas y pasar individualmente a Enojo a quienes correspondan.
+
+En Coordinador > Usuarios aparece una tarjeta de organización. Si detecta
+participantes o permisos con la denominación anterior “Ira Compulsiva”, pulsa
+una sola vez “Consolidar denominaciones anteriores en Adicciones”. La acción
+pide confirmación y no borra asistencias.
+
+El listado de usuarios con permisos ahora aparece primero. Recuerda que solo
+muestra /usuarios. Las cuentas creadas en Firebase Authentication deben
+agregarse también en este panel con exactamente el mismo correo.
+
+Las etiquetas de Pasos no se muestran en personas que nunca participaron en un
+Grupo de Pasos. Sus faltas de viernes tampoco generan alerta ni abandono.
+
+Para publicar esta versión:
+
+  firebase deploy --only hosting,database
+
+Consulta CAMBIOS_VERSION_21.txt para la verificación completa.
+
+23. HISTORIAL DE PARTICIPACIONES REPETIDAS EN GRUPOS DE PASOS
+-------------------------------------------------------------
+Cada paso de una persona por el programa queda guardado como un ciclo separado.
+Al completar, abandonar o quedar fuera por tres faltas, la participación se
+cierra y la persona sale de la planilla activa. Las etiquetas desaparecen y
+las faltas posteriores de los viernes dejan de generar alertas, pero toda la
+asistencia permanece disponible para las estadísticas.
+
+Si la persona regresa:
+1. Abre su ficha y pulsa Editar.
+2. Marca que participa en Grupo de Pasos.
+3. Selecciona el grupo, el rol y la nueva fecha de inicio.
+4. Guarda. La aplicación crea una participación nueva y no mezcla sus faltas
+   con las del ciclo anterior.
+
+Al usar "Terminar" sobre un Grupo de Pasos, todas sus participaciones activas
+quedan como Completó. También se puede cerrar una sola participación desde la
+ficha como Completó o Abandonó.
+
+Los registros creados con versiones anteriores se reconocen automáticamente.
+Si la ficha ya tiene asistencia en varios grupos, se reconstruye un ciclo por
+cada grupo identificado. No es necesario volver a cargarlos.
+
+Para publicar la versión 22:
+
+  firebase deploy --only hosting,database
+
+Consulta CAMBIOS_VERSION_23.txt para la verificación completa.
+
+24. PLANILLA DE GRUPO ABIERTO UNIFICADA POR GENERO
+--------------------------------------------------
+La asistencia semanal de viernes ya no se divide por área de recuperación.
+Cada líder de Grupo Abierto recibe una única planilla según su sector:
+
+- Solo varones: ve y registra a todos los varones de Grupo Abierto.
+- Solo mujeres: ve y registra a todas las mujeres de Grupo Abierto.
+
+Las áreas como Adicciones y Enojo se mantienen en cada ficha para las
+estadísticas y la Vista Anual, pero no se asignan a los líderes ni separan la
+planilla. Al crear o editar un Líder de Grupo Abierto basta con seleccionar
+Varones o Mujeres.
+
+Publica Hosting y Database juntos para que los permisos se actualicen:
+
+  firebase deploy --only hosting,database
+
+28. PERÍODOS DE LECCIONES EN GRUPOS DE PASOS
+---------------------------------------------
+En el detalle de cada Grupo de Pasos se puede registrar la fecha desde y hasta
+de cada lección. La planilla de asistencias muestra L1, L2, etc. en cada
+columna y guarda automáticamente la lección que corresponde a la fecha
+marcada.
+
+Para cargar un período:
+
+1. Entra en Grupos y pulsa Ver detalles.
+2. Selecciona la Guía y Lección actual.
+3. Completa Lección desde y Lección hasta.
+4. Pulsa Guardar período de esta lección.
+
+La sección Períodos de las lecciones permite corregir cualquier período. Las
+asistencias anteriores permanecen intactas.
+
+Para publicar esta versión alcanza con:
+
+  firebase deploy --only hosting
+
+Después actualiza con Ctrl + Shift + R y verifica Versión 28 en el pie.
+
+47. VERSIÓN 47 — NOMBRES FIJOS Y CAMBIO DE CUENTA
+--------------------------------------------------
+Cada número de lección tiene un nombre fijo para todos los Grupos de Pasos.
+Los nombres aparecen automáticamente en el avance, la asistencia, la
+impresión y el historial, aunque no estuvieran guardados anteriormente.
+
+Para agregar otra cuenta de Google en Firebase CLI y dejarla activa:
+
+  firebase login:add
+  firebase login:list
+  firebase login:use CORREO_DE_LA_CUENTA
+
+Comprueba que la cuenta activa tenga acceso al proyecto:
+
+  firebase projects:list
+
+Dentro de la carpeta cr_deploy selecciona el proyecto y publica la página y
+las reglas de seguridad:
+
+  firebase use asistencia-cr-alameda
+  firebase deploy --only hosting,database
+
+Si la cuenta anterior ya no se utilizará en esa computadora:
+
+  firebase logout CORREO_DE_LA_CUENTA_ANTERIOR
+
+Después actualiza con Ctrl + Shift + R y verifica Versión 47 en el pie.
+
+48. VERSIÓN 48 — GUARDADO DEL AVANCE POR EL LÍDER DE PASOS
+-----------------------------------------------------------
+El Líder de Grupo Cerrado puede guardar las fechas de una lección y avanzar o
+retroceder sin que Firebase intente modificar asistencias históricas para las
+que no tiene permiso. La lección correspondiente sigue apareciendo en la
+planilla porque se obtiene de los períodos guardados en el grupo.
+
+Publica siempre Hosting y Database desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 48 en el pie.
+
+49. VERSIÓN 49 — CONTROL DE 9 FALTAS DE VIERNES
+------------------------------------------------
+Dentro del detalle de cada Grupo de Pasos aparece un cartel cuando una persona
+activa llega a 9 o más faltas que cuentan en las reuniones de los viernes. El
+cartel muestra el nombre y la cantidad exacta para que el líder revise su
+continuidad. La aplicación no la retira automáticamente por esta condición.
+
+Cuando una participación de Pasos termina, la persona queda automáticamente
+como participante de los viernes. Desde ese momento sus inasistencias de
+viernes son comunes: no se consulta motivo ni se ofrece ausencia justificada.
+Las participaciones que ya estaban cerradas también se incluyen de inmediato
+en la planilla del viernes, sin necesidad de editar una por una.
+
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 49 en el pie.
+
+50. VERSIÓN 50 — CIERRE DE LA ASISTENCIA DE LOS VIERNES
+---------------------------------------------------------
+En la carga rápida de los Grupos Abiertos se agregó el botón Completar
+asistencia del viernes. Se habilita el jueves siguiente desde las 12:00.
+
+Al confirmar el cierre, las personas que todavía estén pendientes quedan
+marcadas como inasistentes comunes. Las presencias, ausencias justificadas y
+registros ya guardados no se modifican. La aplicación muestra cuántas personas
+quedarán ausentes antes de guardar y solicita confirmación.
+
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 50 en el pie.
+
+51. VERSIÓN 51 — REGISTRO DE FALTAS DE VIERNES EN PASOS
+---------------------------------------------------------
+En el detalle de cada Grupo de Pasos aparece un registro con todas las personas
+que están participando activamente y la cantidad de inasistencias que acumulan
+en las reuniones de los viernes desde el inicio de su participación.
+
+El registro muestra también a quienes tienen 0 faltas. Las ausencias
+justificadas no suman. Al llegar a 9 faltas continúa apareciendo la alerta para
+que el líder revise la continuidad de la persona.
+
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 51 en el pie.
+
+52. VERSIÓN 52 — TODOS LOS VIERNES DEL AÑO PARA EL COORDINADOR
+---------------------------------------------------------------
+En la carga rápida de asistencia de los viernes, el coordinador puede elegir
+todas las fechas del año. Para 2026, la lista comienza el 02/01 y ya no queda
+limitada a las últimas 18 reuniones, que comenzaban el 26/06.
+
+Los líderes de Grupos Abiertos continúan viendo solamente el último mes, como
+se configuró anteriormente. Esta ampliación se aplica al coordinador para que
+pueda completar asistencias históricas.
+
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 52 en el pie.
+
+53. VERSIÓN 53 — CIERRE MASIVO DE AUSENTES SOLO PARA COORDINADOR
+----------------------------------------------------------------
+El botón Completar asistencia del viernes, que convierte automáticamente en
+inasistentes a todas las personas que continúan pendientes, está disponible
+únicamente para el coordinador.
+
+Los líderes de Grupos Abiertos pueden seguir cargando presentes y ausentes de
+manera individual, pero no ven el botón de cierre masivo. Además, la función
+vuelve a comprobar el rol antes de ejecutarse.
+
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 53 en el pie.
+
+54. VERSIÓN 54 — ALTA DESDE BIENVENIDA SIN PERMISSION_DENIED
+-------------------------------------------------------------
+Se corrigió el error PERMISSION_DENIED que aparecía al guardar un participante
+con las credenciales de Bienvenida de Hombres o Bienvenida de Mujeres.
+
+La causa era una condición que convertía por error a todo participante nuevo en
+participante habitual de los viernes. Ahora las personas cargadas por
+Bienvenida conservan correctamente estas condiciones:
+
+- Es primera vez.
+- Pertenece temporalmente a Nuevos Asistentes.
+- Todavía no pertenece a Grupo Abierto ni a Grupo de Pasos.
+- Se registra su asistencia inicial como Bienvenida.
+
+La conversión automática a participante de los viernes continúa funcionando
+solamente cuando una persona realmente termina o deja un Grupo de Pasos.
+
+Publica obligatoriamente Hosting y Database desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después actualiza la aplicación y verifica Versión 54 en el pie.

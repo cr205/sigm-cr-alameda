@@ -1,0 +1,31 @@
+CAMBIOS VERSION 30
+
+Correcciones en planilla de asistencia y Grupos de Pasos
+
+1. La planilla conserva la posición
+   - Al guardar o actualizar, mantiene el desplazamiento vertical y horizontal.
+   - Evita que la pantalla vuelva al comienzo mientras el líder está marcando asistencia.
+
+2. Lecciones de Grupo de Pasos
+   - Las lecciones ahora son continuas de 1 a 25.
+   - Se conservan 4 cuadernillos internos para estadísticas.
+   - El botón + Lección avanza hasta la lección 25.
+   - Los botones de cuadernillo saltan al inicio del cuadernillo anterior o siguiente.
+
+3. Observación de inasistencia
+   - Al marcar Inasistencia se solicita motivo u observación.
+   - Se pregunta si esa inasistencia cuenta como falta.
+   - Si no cuenta como falta, se muestra como J en la planilla.
+   - Las inasistencias justificadas no suman para quedar fuera.
+
+4. Alertas de faltas
+   - Con 2 faltas aparece advertencia.
+   - Si la marca llega a 3 faltas, antes de guardar se pide confirmación.
+   - Aceptar guarda la tercera falta y saca al participante del Grupo de Pasos.
+   - Cancelar vuelve a la planilla para corregir observación o marcar como justificada.
+
+Publicación:
+
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 30 en el pie de página.

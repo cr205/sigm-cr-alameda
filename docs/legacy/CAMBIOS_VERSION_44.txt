@@ -1,0 +1,14 @@
+CAMBIOS DE LA VERSIÓN 44
+
+- Se corrigió la distribución de lecciones de los Grupos de Pasos:
+  - Cuadernillo 1: lecciones 1 a 6.
+  - Cuadernillo 2: lecciones 7 a 11.
+  - Cuadernillo 3: lecciones 12 a 18.
+  - Cuadernillo 4: lecciones 19 a 25.
+- La Lección 12 ahora se puede seleccionar y guardar en el Cuadernillo 3.
+- Los períodos antiguos guardados como Cuadernillo 2 / Lección 12 se normalizan
+  automáticamente como Cuadernillo 3 / Lección 12 al mostrarlos o corregirlos.
+- Al guardar la corrección, también se actualiza el cuadernillo y la lección en
+  las asistencias correspondientes a ese período.
+- La aplicación muestra “Versión 44”.
+- Se renovó el caché del Service Worker a asistencia-cr-v44.

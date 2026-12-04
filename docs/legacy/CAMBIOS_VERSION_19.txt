@@ -1,0 +1,50 @@
+VERSIÓN 19 — ROL MINISTERIO DE SOLO LECTURA
+============================================
+
+NUEVO ROL
+---------
+Se agregó el rol "Ministerio — Solo lectura" para entregar acceso de consulta
+a otro ministerio sin permitir modificaciones.
+
+PUEDE VER
+---------
+- La Lista de Participantes.
+- Las planillas de asistencia de Grupos Abiertos de Varones y Mujeres.
+- Las planillas de asistencia de todos los Grupos de Pasos.
+- El historial de presentes y ausentes de cada participante.
+- Las reuniones suspendidas, identificadas con la letra S.
+
+NO PUEDE HACER
+--------------
+- Crear o editar participantes.
+- Ver Mentor, compañeros, defectos, hábitos, teléfono, estado civil ni hijos.
+- Marcar presentes o ausentes.
+- Suspender o reactivar reuniones.
+- Crear, editar, cerrar o avanzar Grupos de Pasos.
+- Borrar registros.
+- Acceder a Usuarios, Estadísticas, Dashboard, Portal del Participante o
+  Vista Anual.
+- Imprimir planillas desde la aplicación.
+
+Las reglas de Firebase conceden lectura de participantes, asistencias, grupos y
+reuniones suspendidas, pero no incluyen este rol en ninguna regla de escritura.
+
+CÓMO CREAR EL ACCESO
+--------------------
+1. En Firebase Console abre Authentication > Users.
+2. Crea una cuenta con correo y contraseña para el otro ministerio.
+3. Entra a la aplicación como Coordinador.
+4. Abre Usuarios > Agregar / asignar usuario.
+5. Escribe exactamente el mismo correo.
+6. Selecciona "Ministerio — Solo lectura" y guarda.
+
+PUBLICACIÓN OBLIGATORIA
+-----------------------
+Desde una terminal abierta dentro de cr_deploy ejecuta:
+
+  firebase login
+  firebase use asistencia-cr-alameda
+  firebase deploy --only hosting,database
+
+Es necesario publicar Hosting y Database juntos. Esta actualización no borra
+participantes ni asistencias existentes.

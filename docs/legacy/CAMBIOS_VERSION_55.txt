@@ -1,0 +1,83 @@
+VERSIÓN 55 · ESTADÍSTICAS DE CELEBREMOS LA RECUPERACIÓN ALAMEDA
+
+USO
+
+Ingresá como Coordinador y abrí Estadísticas. Elegí un año y una vista.
+Imprimir informe A4 abre la impresión del navegador para esa vista. Podés
+imprimir en papel o elegir Guardar como PDF. Cada vista imprime una sola
+página vertical con totales agregados, barras, torta y bases de cálculo.
+El detalle interno permite consultar el seguimiento individual de la vista
+seleccionada. El detalle general, las alertas y la exportación nominal a Excel
+siguen disponibles en esa sección de uso interno.
+
+CRITERIOS DE RECUENTO
+
+- Actividad anual: toma eventos del año elegido hasta el día del informe o el
+  31 de diciembre de ese año, lo que ocurra primero. Muestra personas únicas,
+  nuevos ingresos, asistencias por mes, participación en Abierto y Cerrado,
+  inicios y finalizaciones individuales de Cerrado, y servicio con fechas.
+- Cohorte: sigue a quienes ingresaron en el año elegido, incluso en años
+  posteriores, hasta la fecha del informe. El año se toma de Fecha de ingreso.
+  Si falta, se usa la primera fecha de Bienvenida disponible. La marca de
+  primera vez sigue sirviendo a Bienvenida y puede cambiar sin quitar a la
+  persona de su cohorte. Abierto surge de su asistencia registrada. Cerrado se
+  acredita con un inicio, una asistencia o una finalización desde el ingreso.
+  Estas etapas pueden superponerse, por eso las barras comparten la misma base
+  y la torta usa categorías que se excluyen entre sí.
+- Una persona es un ID de participante. Distintas fichas de la misma persona
+  requieren revisión manual. En el recuento de reuniones, Bienvenida y Abierto
+  se consolidan por persona y fecha. Cerrado se consolida por persona, fecha y
+  grupo. Si en esa misma fecha aparece una marca sin grupo junto a una marca
+  identificada de Cerrado, se cuentan las reuniones identificadas. Una marca
+  de inasistencia o justificación no aporta un presente.
+- Una finalización requiere el resultado individual Completó. Para ubicarla
+  por año se necesita una fecha de finalización registrada. Se excluyen los
+  cierres automáticos antiguos reconocibles por su motivo hasta que el
+  Coordinador revise y confirme el resultado individual en el historial.
+- En la ficha de la persona, Servicio y Ministerio guarda períodos de servicio.
+  Al marcar un alta nueva, se guarda la fecha indicada o la de hoy. Al
+  desmarcarla, se registra un cese efectivo desde hoy. Puede completarse la
+  fecha real de un servicio anterior que todavía figura vigente. Un servicio
+  histórico sin inicio conocido queda fuera del recuento fechado. La cohorte
+  muestra por separado a quienes completaron y figuran sirviendo sin fecha.
+  Sirvieron en el año incluye cualquier período fechado que se superponga con
+  el año. Completaron y siguen sirviendo requiere un período vigente al corte.
+
+GRUPOS Y LIDERAZGO
+
+- La continuidad de un Grupo de Pasos depende de su cierre explícito. El año
+  del informe y el año de la planilla no controlan las asignaciones. En enero,
+  la asistencia rápida de Cerrado también ofrece las reuniones recientes de
+  diciembre. Las fechas de corte usan la hora de Alameda.
+- En la V54, algunas tarjetas leían el rol resumido de la ficha aunque la
+  participación activa guardara otro rol. Además, una tercera falta podía
+  cerrar la participación de un líder y quitarlo de las vistas activas. Las
+  tarjetas toman ahora el rol de la participación. Líderes, co-líderes y
+  aprendices conservan su participación con una alerta para revisión. La regla
+  de faltas se sigue aplicando a los miembros del grupo. El detalle muestra
+  el último rol histórico cuando la asignación no está activa. El reingreso al
+  mismo grupo conserva el último rol registrado para ese grupo.
+- La actualización no reactiva cierres existentes. Cuando corresponda, el
+  Coordinador puede revisar y corregir o reingresar un caso desde el historial.
+  El archivo del grupo sigue siendo explícito y preserva sus participaciones.
+
+INSTALACIÓN Y DATOS
+
+La carpeta activa es cr_deploy. Conserva la configuración del proyecto
+asistencia-cr-alameda y sus reglas. La actualización no requiere migración ni
+importación de datos. El ZIP original contenía la aplicación y sus materiales
+históricos, pero no una copia de la base de Firebase. Antes de publicar, podés
+guardar una copia de respaldo desde Firebase. Para actualizar la aplicación
+en la cuenta con permisos, ejecutá estos comandos desde cr_deploy:
+
+  npx firebase deploy --only hosting --project asistencia-cr-alameda
+
+Recargá la aplicación y verificá la leyenda Versión 55 en el pie. El portal
+de participantes y los materiales originales se conservan en el paquete.
+
+VERIFICACIÓN
+
+Probado en Chrome con datos ficticios y Firebase simulado: cohortes y actividad
+entre años, registros duplicados, historiales antiguos, cierre automático de
+miembros y continuidad del liderazgo, alta/cese/reingreso en servicio, y las
+dos impresiones A4 sin nombres. El paquete no se publicó en Firebase.

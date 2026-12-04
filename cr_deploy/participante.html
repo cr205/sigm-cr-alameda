@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0891b2" />
+  <title>Portal del Participante</title>
+  <link rel="stylesheet" href="assets/alameda57.css">
+  <style>
+    body { min-height: 100vh; background: linear-gradient(145deg, #ecfeff 0%, #fff7ed 55%, #ffffff 100%); display: flex; flex-direction: column; }
+    .card-shadow { box-shadow: 0 22px 55px rgba(15, 23, 42, .14); }
+    button:disabled { opacity: .65; cursor: wait; }
+    .lumina-footer { background: #172b52; color: #fff; padding: 14px 18px; border-top: 4px solid #0f9fa5; }
+    .lumina-footer-inner { max-width: 64rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .lumina-brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+    .lumina-brand-mark { position: relative; width: 58px; height: 32px; overflow: hidden; border-radius: 8px; background: #fff; flex: 0 0 auto; }
+    .lumina-brand-mark img { position: absolute; width: 86px; height: 86px; max-width: none; left: -14px; top: -27px; }
+    .lumina-brand-name { line-height: 1; white-space: nowrap; }
+    .lumina-brand-name strong { display: block; font-size: 15px; letter-spacing: .02em; }
+    .lumina-brand-name span { display: block; color: #63d4d4; font-size: 12px; margin-top: 3px; }
+    .footer-app-brand { display: flex; align-items: center; justify-content: center; gap: 8px; color: #e2e8f0; font-size: 11px; font-weight: 700; text-align: center; }
+    .footer-app-brand img { height: 30px; width: auto; object-fit: contain; }
+    .lumina-rights { margin: 0; text-align: right; font-size: 12px; line-height: 1.45; color: #e2e8f0; }
+    @media (max-width: 640px) {
+      .lumina-footer-inner { flex-direction: column; text-align: center; gap: 8px; }
+      .lumina-rights { text-align: center; }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <section class="w-full max-w-xl bg-white rounded-3xl card-shadow overflow-hidden border border-cyan-100">
+      <header class="bg-gradient-to-r from-cyan-700 to-cyan-500 text-white p-6 text-center">
+        <div class="text-5xl mb-2">🤝</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold">Portal del Participante</h1>
+        <p class="text-cyan-50 text-sm mt-2">Mentor y Equipo de Rendición de Cuentas</p>
+      </header>
+      <div id="portal-root" class="p-6 sm:p-8"></div>
+    </section>
+  </main>
+
+  <footer class="lumina-footer">
+    <div class="lumina-footer-inner">
+      <div class="lumina-brand" aria-label="Lumina Digital Lab">
+        <span class="lumina-brand-mark" aria-hidden="true"><img src="assets/lumina-digital-lab.png" alt="" /></span>
+        <span class="lumina-brand-name"><strong>Lumina</strong><span>Digital Lab</span></span>
+      </div>
+      <div class="footer-app-brand" aria-label="Aplicación Celebremos la Recuperación">
+        <img src="icons/icon-192.png" alt="Logo de Celebremos la Recuperación" />
+        <span>Celebremos la Recuperación</span>
+      </div>
+      <p class="lumina-rights">App creada por Lumina Digital Lab 2026 — Derechos Reservados · Versión 57</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import {
+      getAuth,
+      isSignInWithEmailLink,
+      onAuthStateChanged,
+      sendSignInLinkToEmail,
+      signInWithEmailLink,
+      signOut,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDpNnDJywMAPw6uQ3cK35H1BmTQ5ci3Jvk",
+      authDomain: "asistencia-cr-alameda.firebaseapp.com",
+      databaseURL: "https://asistencia-cr-alameda-default-rtdb.firebaseio.com",
+      projectId: "asistencia-cr-alameda",
+      storageBucket: "asistencia-cr-alameda.firebasestorage.app",
+      messagingSenderId: "703903946682",
+      appId: "1:703903946682:web:8a42c645336650a2376f83"
+    };
+
+    // Una aplicación Firebase con nombre propio mantiene la sesión del portal
+    // separada de la sesión de líderes/coordinadores en index.html.
+    const app = initializeApp(firebaseConfig, "participantPortal");
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+    auth.languageCode = "es";
+    const root = document.getElementById("portal-root");
+    const EMAIL_STORAGE_KEY = "cr_portal_email";
+    let authenticatingLink = false;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function sanitizeEmailKey(email) {
+      return (email || "").trim().toLowerCase().replace(/\./g, ",");
+    }
+
+    function renderLoading(message = "Verificando acceso seguro...") {
+      root.innerHTML = `<div class="py-10 text-center">
+        <div class="mx-auto mb-4 h-10 w-10 rounded-full border-4 border-cyan-200 border-t-cyan-700 animate-spin"></div>
+        <p class="font-bold text-cyan-800">${escapeHtml(message)}</p>
+      </div>`;
+    }
+
+    function renderLogin(message = "") {
+      root.innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Ingresa con tu correo</h2>
+            <p class="text-sm text-slate-600 mt-2">Te enviaremos un enlace seguro. No necesitas recordar una contraseña.</p>
+          </div>
+          ${message ? `<div class="p-4 rounded-xl bg-cyan-50 border-l-4 border-cyan-500 text-sm font-bold text-cyan-900">${escapeHtml(message)}</div>` : ""}
+          <form id="email-form" class="space-y-4">
+            <div>
+              <label for="portal-email" class="block font-bold text-sm mb-1">📧 Correo asignado por el coordinador</label>
+              <input id="portal-email" type="email" autocomplete="email" required class="w-full p-3 border-2 border-cyan-200 rounded-xl focus:outline-none focus:border-cyan-600" placeholder="tu@correo.com" />
+            </div>
+            <button type="submit" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white p-3 rounded-xl font-extrabold">Enviar enlace de acceso</button>
+          </form>
+          <p class="text-xs text-slate-500 text-center">Por privacidad, este portal no muestra asistencias, faltas, grupos ni información de otras personas.</p>
+        </div>`;
+
+      document.getElementById("email-form").onsubmit = async event => {
+        event.preventDefault();
+        const email = document.getElementById("portal-email").value.trim().toLowerCase();
+        const button = event.currentTarget.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Enviando...";
+        try {
+          await setPersistence(auth, browserLocalPersistence);
+          await sendSignInLinkToEmail(auth, email, {
+            url: `${window.location.origin}/participante.html`,
+            handleCodeInApp: true
+          });
+          localStorage.setItem(EMAIL_STORAGE_KEY, email);
+          renderLogin("✅ Enlace enviado. Revisa tu correo y pulsa el botón para ingresar.");
+        } catch (error) {
+          console.error(error);
+          let message = error.message || "No se pudo enviar el enlace.";
+          if (error.code === "auth/operation-not-allowed") message = "El acceso por enlace todavía no está activado en Firebase.";
+          if (error.code === "auth/too-many-requests") message = "Se hicieron demasiados intentos. Espera unos minutos.";
+          renderLogin("⚠️ " + message);
+        }
+      };
+    }
+
+    function askEmailForLink() {
+      root.innerHTML = `
+        <form id="complete-link-form" class="space-y-4">
+          <h2 class="text-xl font-extrabold">Confirma tu correo</h2>
+          <p class="text-sm text-slate-600">Abriste el enlace en otro dispositivo. Escribe el mismo correo al que llegó el mensaje.</p>
+          <input id="complete-email" type="email" required class="w-full p-3 border-2 border-cyan-200 rounded-xl" placeholder="tu@correo.com" />
+          <button class="w-full bg-cyan-700 text-white p-3 rounded-xl font-extrabold">Continuar</button>
+        </form>`;
+      document.getElementById("complete-link-form").onsubmit = event => {
+        event.preventDefault();
+        finishEmailLink(document.getElementById("complete-email").value.trim().toLowerCase());
+      };
+    }
+
+    async function finishEmailLink(email) {
+      if (!email || authenticatingLink) return;
+      authenticatingLink = true;
+      renderLoading("Ingresando de forma segura...");
+      try {
+        await setPersistence(auth, browserLocalPersistence);
+        const credential = await signInWithEmailLink(auth, email, window.location.href);
+        localStorage.removeItem(EMAIL_STORAGE_KEY);
+        window.history.replaceState({}, document.title, "/participante.html");
+        await renderPortal(credential.user);
+      } catch (error) {
+        authenticatingLink = false;
+        console.error(error);
+        renderLogin("⚠️ El enlace no es válido o ya venció. Solicita uno nuevo.");
+      }
+    }
+
+    async function renderPortal(user) {
+      renderLoading("Cargando tu espacio privado...");
+      try {
+        const email = (user.email || "").trim().toLowerCase();
+        const invitationSnap = await get(ref(db, "invitaciones_participantes/" + sanitizeEmailKey(email)));
+        if (!invitationSnap.exists() || invitationSnap.val().activo !== true) {
+          await signOut(auth);
+          renderLogin("⚠️ Tu acceso no está habilitado. Comunícate con el coordinador.");
+          return;
+        }
+        const invitation = invitationSnap.val();
+        const submissionSnap = await get(ref(db, "portal_participantes/" + user.uid));
+        const submission = submissionSnap.exists() ? submissionSnap.val() : {};
+        const status = submission.estadoRevision === "confirmado" ? "confirmado" : (submissionSnap.exists() ? "pendiente" : "sin-enviar");
+
+        root.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-cyan-700">Tu espacio privado</p>
+                <h2 class="text-2xl font-extrabold text-slate-900">${escapeHtml(invitation.nombre || "Participante")}</h2>
+                <p class="text-sm font-bold text-cyan-700">${escapeHtml(invitation.codigoParticipante || "")}</p>
+              </div>
+              <button id="logout-button" class="text-sm font-bold text-slate-600 bg-slate-100 px-3 py-2 rounded-lg">Salir</button>
+            </div>
+
+            <div class="p-4 rounded-xl ${status === "confirmado" ? "bg-green-50 border-l-4 border-green-500" : status === "pendiente" ? "bg-amber-50 border-l-4 border-amber-500" : "bg-cyan-50 border-l-4 border-cyan-500"}">
+              <p class="font-extrabold ${status === "confirmado" ? "text-green-800" : status === "pendiente" ? "text-amber-800" : "text-cyan-800"}">${status === "confirmado" ? "✅ Datos confirmados por el coordinador" : status === "pendiente" ? "⏳ Datos enviados, pendientes de revisión" : "Completa tus datos"}</p>
+            </div>
+
+            <form id="portal-form" class="space-y-4">
+              <div>
+                <label class="block font-bold text-sm mb-1">Nombre de tu Mentor</label>
+                <input id="mentor-name" type="text" maxlength="120" class="w-full p-3 border-2 border-cyan-200 rounded-xl focus:outline-none focus:border-cyan-600" value="${escapeHtml(submission.nombreMentor || "")}" placeholder="Nombre y apellido" />
+              </div>
+              <div>
+                <label class="block font-bold text-sm mb-1">Compañero de Rendición de Cuentas 1</label>
+                <input id="partner-name-1" type="text" maxlength="120" class="w-full p-3 border-2 border-cyan-200 rounded-xl focus:outline-none focus:border-cyan-600" value="${escapeHtml(submission.companero1 || submission.companeroLucha || "")}" placeholder="Nombre y apellido" />
+              </div>
+              <div>
+                <label class="block font-bold text-sm mb-1">Compañero de Rendición de Cuentas 2</label>
+                <input id="partner-name-2" type="text" maxlength="120" class="w-full p-3 border-2 border-cyan-200 rounded-xl focus:outline-none focus:border-cyan-600" value="${escapeHtml(submission.companero2 || "")}" placeholder="Nombre y apellido" />
+              </div>
+              <div>
+                <label class="block font-bold text-sm mb-1">Compañero de Rendición de Cuentas 3</label>
+                <input id="partner-name-3" type="text" maxlength="120" class="w-full p-3 border-2 border-cyan-200 rounded-xl focus:outline-none focus:border-cyan-600" value="${escapeHtml(submission.companero3 || "")}" placeholder="Nombre y apellido" />
+              </div>
+              <button type="submit" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white p-3 rounded-xl font-extrabold">💾 Enviar para revisión</button>
+            </form>
+
+            <div class="bg-slate-50 p-4 rounded-xl text-xs text-slate-600">
+              <p class="font-bold mb-1">🔒 Tu privacidad está protegida</p>
+              <p>Solo puedes ver y modificar el nombre de tu Mentor y tus tres Compañeros de Rendición de Cuentas. No tienes acceso a asistencias, faltas, grupos, estadísticas ni fichas de otras personas.</p>
+            </div>
+          </div>`;
+
+        document.getElementById("logout-button").onclick = async () => {
+          await signOut(auth);
+          renderLogin();
+        };
+
+        document.getElementById("portal-form").onsubmit = async event => {
+          event.preventDefault();
+          const mentor = document.getElementById("mentor-name").value.trim();
+          const partner1 = document.getElementById("partner-name-1").value.trim();
+          const partner2 = document.getElementById("partner-name-2").value.trim();
+          const partner3 = document.getElementById("partner-name-3").value.trim();
+          if (!mentor && !partner1 && !partner2 && !partner3) {
+            alert("Completa al menos uno de los cuatro nombres.");
+            return;
+          }
+          const button = event.currentTarget.querySelector("button");
+          button.disabled = true;
+          button.textContent = "Enviando...";
+          try {
+            await set(ref(db, "portal_participantes/" + user.uid), {
+              participanteId: invitation.participanteId,
+              email,
+              nombre: invitation.nombre || "Participante",
+              codigoParticipante: invitation.codigoParticipante || "",
+              nombreMentor: mentor,
+              companero1: partner1,
+              companero2: partner2,
+              companero3: partner3,
+              estadoRevision: "pendiente",
+              actualizadoEn: Date.now()
+            });
+            await renderPortal(user);
+          } catch (error) {
+            console.error(error);
+            alert("No se pudieron guardar los datos: " + error.message);
+            button.disabled = false;
+            button.textContent = "💾 Enviar para revisión";
+          }
+        };
+      } catch (error) {
+        console.error(error);
+        root.innerHTML = `<div class="p-4 bg-red-50 border-l-4 border-red-500 rounded-xl text-red-800"><p class="font-extrabold">No se pudo abrir el portal</p><p class="text-sm mt-1">${escapeHtml(error.message || "Verifica tu conexión e intenta nuevamente.")}</p><button id="retry-button" class="mt-4 bg-red-700 text-white px-4 py-2 rounded-lg font-bold">Reintentar</button></div>`;
+        document.getElementById("retry-button").onclick = () => renderPortal(user);
+      }
+    }
+
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      const savedEmail = localStorage.getItem(EMAIL_STORAGE_KEY);
+      if (savedEmail) finishEmailLink(savedEmail);
+      else askEmailForLink();
+    } else {
+      onAuthStateChanged(auth, user => {
+        if (authenticatingLink) return;
+        if (user) renderPortal(user);
+        else renderLogin();
+      });
+    }
+  </script>
+</body>
+</html>

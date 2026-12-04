@@ -1,0 +1,18 @@
+CAMBIOS — VERSIÓN 41
+
+1. Ausencias justificadas según la fecha
+- La opción “Justificada” ya no depende del estado actual del participante.
+- En la asistencia de los viernes solo aparece si la persona pertenecía a un Grupo de Pasos / Cerrado en la fecha seleccionada.
+- Antes de ingresar al Grupo Cerrado, la inasistencia se registra como común.
+- Después de la baja, retiro, abandono o finalización del Grupo Cerrado, la inasistencia vuelve a ser común.
+- En la planilla propia de Pasos también se valida que la fecha pertenezca al período real de participación.
+
+2. Agregar o restaurar participantes
+- El Coordinador dispone de “Agregar o restaurar participante” dentro del detalle de cada Grupo de Pasos activo.
+- Permite recuperar a una persona cuya participación fue borrada por error, aunque ya no aparezca en el historial del grupo.
+- Se solicita la fecha real de ingreso o reingreso.
+- Si quedaron asistencias vinculadas a la participación eliminada, se vuelven a asociar automáticamente al ciclo restaurado.
+
+3. Actualización
+- La aplicación muestra “Versión 41”.
+- Se renovó el caché del Service Worker a asistencia-cr-v41.

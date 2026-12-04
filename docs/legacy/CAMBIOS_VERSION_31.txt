@@ -1,0 +1,27 @@
+CAMBIOS VERSION 31
+
+Corrección de faltas en Grupos de Pasos
+
+1. Conteo por cuadernillo
+   - Las inasistencias de Grupo de Pasos se cuentan por cuadernillo/guía.
+   - Ya no se suman todas las inasistencias de todos los cuadernillos como si fueran una sola guía.
+   - Para registros antiguos, si existe lección 1 a 25, se deriva el cuadernillo correspondiente.
+
+2. Justificadas
+   - Las inasistencias justificadas no cuentan como falta.
+   - Si el registro dice cuentaComoFalta = false, queda excluido del conteo.
+   - Si una observación antigua contiene “justificada”, también queda excluida del conteo.
+
+3. Color amarillo
+   - Las justificadas aparecen con J.
+   - Se muestran en amarillo en la planilla semanal y en la vista anual.
+
+4. Reingreso
+   - Una persona retirada o fuera del grupo puede volver a ingresar sin que las justificadas del ciclo anterior bloqueen el nuevo ciclo.
+   - El historial anterior se conserva para estadísticas.
+
+Publicación:
+
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 31 en el pie de página.

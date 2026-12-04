@@ -1,0 +1,19 @@
+VERSIÓN 48 — PERMISO DEL LÍDER PARA GUARDAR EL AVANCE
+=====================================================
+
+Corrección principal
+--------------------
+- El Líder de Grupo Cerrado puede guardar las fechas Desde/Hasta de la lección.
+- Puede avanzar y retroceder de lección sin recibir PERMISSION_DENIED.
+- Las asistencias históricas no se reescriben desde la cuenta del líder.
+- La planilla sigue asociando cada fecha a su lección mediante los períodos del grupo.
+- El coordinador conserva la sincronización de metadatos históricos.
+
+Publicación
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Después abre la aplicación, actualiza la página y verifica “Versión 48”.

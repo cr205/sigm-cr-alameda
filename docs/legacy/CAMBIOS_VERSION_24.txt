@@ -1,0 +1,20 @@
+CELEBREMOS LA RECUPERACION — VERSION 24
+
+CORRECCION DEL PANEL USUARIOS
+
+1. El Coordinador ahora abre una única sincronización global de /usuarios.
+   Evita que la lista quede reducida o anclada en la cuenta individual.
+2. Al agregar un usuario, aparece inmediatamente en el listado.
+3. Al quitar un usuario, desaparece inmediatamente del listado.
+4. Se agrega el botón "Recargar lista" para consultar Firebase manualmente.
+5. Si Firebase rechaza la lectura global, el panel muestra el error exacto.
+6. Las reglas de Realtime Database permiten de forma explícita que el correo
+   del Coordinador y cualquier rol Coordinador lean y administren /usuarios.
+
+PUBLICACION OBLIGATORIA
+
+Dentro de cr_deploy ejecutar:
+
+firebase deploy --only hosting,database
+
+Luego cerrar sesión y volver a entrar como Coordinador.

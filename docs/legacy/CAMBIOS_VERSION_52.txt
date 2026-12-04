@@ -1,0 +1,24 @@
+VERSIÓN 52 — TODOS LOS VIERNES DEL AÑO PARA EL COORDINADOR
+==========================================================
+
+CORRECCIÓN
+----------
+- La lista de fechas de la asistencia rápida de los viernes ya no comienza el
+  26/06 para el coordinador.
+- Ahora muestra todas las reuniones del año; en 2026 comienza el 02/01.
+- Esto permite cargar o corregir asistencias históricas desde enero.
+
+PERMISOS DE VISUALIZACIÓN
+-------------------------
+- Coordinador: todos los viernes del año actual.
+- Líder de Grupo Abierto: únicamente el último mes, sin cambios.
+- La modificación no altera asistencias que ya estaban guardadas.
+
+PUBLICACIÓN
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Luego recarga la aplicación y verifica "Versión 52" en el pie.

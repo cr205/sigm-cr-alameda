@@ -1,0 +1,22 @@
+CAMBIOS — VERSIÓN 38
+
+CORRECCIÓN AL ELIMINAR PARTICIPANTES
+
+- Se corrigió el error "participanteId is not defined" que aparecía al
+  confirmar la eliminación de un participante.
+- El problema estaba en el nombre de la variable utilizada para crear la
+  constancia de auditoría.
+- El fallo ocurría antes de ejecutar el borrado, por lo que el intento anterior
+  no eliminó la ficha ni sus asistencias.
+- La eliminación protegida para el Coordinador continúa funcionando como en la
+  Versión 37: exige escribir ELIMINAR y borra los registros vinculados.
+
+INSTALACIÓN
+
+1. Reemplazar la carpeta cr_deploy con la incluida en este ZIP.
+2. Ejecutar dentro de cr_deploy:
+
+   firebase deploy --only hosting
+
+3. Actualizar la aplicación con Ctrl + Shift + R.
+4. Confirmar "Versión 38" en el pie de página.

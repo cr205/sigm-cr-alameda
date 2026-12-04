@@ -1,0 +1,50 @@
+CAMBIOS — VERSIÓN 39
+
+ASISTENCIA RÁPIDA
+
+- La pantalla Asistencias abre ahora en "Tomar asistencia".
+- Se trabaja con una sola reunión y fecha por vez.
+- Cada participante tiene botones grandes: Presente, Ausente y, cuando
+  corresponde, Justificada.
+- Se muestran contadores de presentes, ausentes, justificadas y pendientes.
+- Se pueden marcar de una vez como presentes todas las personas pendientes que
+  estén visibles y luego corregir las excepciones antes de guardar.
+- El botón Guardar permanece visible en la parte inferior.
+- Los registros ya guardados aparecen bloqueados para evitar duplicados.
+- El Coordinador puede usar "Corregir" para eliminar un registro equivocado.
+- La planilla completa anterior continúa disponible desde la pestaña
+  "Planilla completa" para consultar fechas, corregir e imprimir.
+
+ALTA MÁS RÁPIDA
+
+- El formulario prioriza nombre, género, celular y fecha de ingreso.
+- El Portal del Participante queda dentro de una sección opcional plegable.
+- Estado civil y cantidad de hijos quedan en "Datos personales opcionales".
+- Si se marca "Es primera vez", las opciones de grupos permanecen ocultas y
+  la persona se registra automáticamente como Bienvenida / Nuevos Asistentes.
+- Todos los campos anteriores se conservan y pueden completarse al editar.
+
+MEJOR VISTA Y NAVEGACIÓN
+
+- El menú principal muestra las tareas frecuentes: Inicio, Tomar
+  asistencia, Nuevo, Participantes y Grupos.
+- Vista Anual, Estadísticas y Usuarios quedan agrupados en "Más".
+- Se agregaron estilos específicos para la asistencia rápida en celular.
+
+OPTIMIZACIÓN
+
+- La búsqueda de registros de asistencia usa un índice interno por persona y
+  fecha, reduciendo cálculos repetidos en planillas grandes.
+- Las bibliotecas de gráficos y exportación Excel se cargan únicamente cuando
+  se utilizan, haciendo más liviano el ingreso inicial.
+- No se modificó la estructura de Firebase ni se migraron datos.
+
+INSTALACIÓN
+
+1. Reemplazar la carpeta cr_deploy con la incluida en este ZIP.
+2. Ejecutar dentro de cr_deploy:
+
+   firebase deploy --only hosting
+
+3. Actualizar la aplicación con Ctrl + Shift + R.
+4. Confirmar "Versión 39" en el pie de página.

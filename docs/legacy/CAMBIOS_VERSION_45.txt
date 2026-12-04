@@ -1,0 +1,13 @@
+CAMBIOS DE LA VERSIÓN 45
+
+- Se simplificó el control de avance de los Grupos de Pasos.
+- El cuadernillo, la lección y el nombre se muestran como información fija.
+- Se eliminaron los selectores y botones manuales de cuadernillo.
+- Los únicos controles de avance son “Lección anterior” y “Lección siguiente”.
+- El cuadernillo cambia automáticamente según la lección actual.
+- Solo se completan las fechas Desde y Hasta de cada lección.
+- Al completar ambas fechas, el período se guarda automáticamente.
+- Al avanzar o retroceder también se comprueba y guarda el período actual.
+- La corrección del historial permite modificar solamente las fechas.
+- La aplicación muestra “Versión 45”.
+- Se renovó el caché del Service Worker a asistencia-cr-v45.

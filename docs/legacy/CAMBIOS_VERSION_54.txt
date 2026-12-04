@@ -1,0 +1,27 @@
+VERSIÓN 54 — ALTA DESDE BIENVENIDA SIN PERMISSION_DENIED
+========================================================
+
+CORRECCIÓN
+----------
+- Se corrigió el error PERMISSION_DENIED al registrar participantes con las
+  cuentas de Bienvenida de Hombres y Bienvenida de Mujeres.
+- Un participante nuevo ya no es convertido erróneamente en participante de
+  los viernes por la función que procesa las participaciones de Pasos.
+
+COMPORTAMIENTO CORRECTO
+-----------------------
+- El alta queda marcada como primera vez.
+- La persona permanece en Nuevos Asistentes.
+- No queda asignada a Grupo Abierto ni a Grupo de Pasos.
+- Se guarda su asistencia inicial de Bienvenida.
+- Solo quienes realmente cierran una participación de Pasos vuelven
+  automáticamente a ser participantes de los viernes.
+
+PUBLICACIÓN
+-----------
+Desde la carpeta cr_deploy:
+
+  npx firebase use asistencia-cr-alameda
+  npx firebase deploy --only hosting,database
+
+Luego recarga la aplicación y verifica "Versión 54" en el pie.

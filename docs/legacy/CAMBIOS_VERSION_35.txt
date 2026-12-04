@@ -1,0 +1,22 @@
+VERSIÓN 35 — PROTECCIÓN DE REUNIONES SUSPENDIDAS
+
+1. El selector de suspensión ya no queda en la primera fecha del año.
+   - Por defecto selecciona la reunión más reciente.
+   - Si existe un conflicto anterior, selecciona esa fecha para facilitar la reparación.
+
+2. No se puede marcar como suspendida una fecha que ya tiene asistencias guardadas.
+   La app informa cuántos registros existen y conserva todos los datos.
+
+3. Si una fecha quedó suspendida accidentalmente y ya tenía asistencias:
+   - las asistencias vuelven a mostrarse en la planilla;
+   - la columna se identifica con una advertencia amarilla;
+   - aparece un aviso para que el Coordinador reactive la reunión;
+   - los datos no se eliminan ni se reemplazan.
+
+4. Al reactivar una fecha con conflicto, la confirmación aclara que las
+   asistencias guardadas se conservaron y volverán a verse normalmente.
+
+PUBLICACIÓN
+firebase deploy --only hosting
+
+Después actualizar con Ctrl + Shift + R y confirmar Versión 35 en el pie de página.

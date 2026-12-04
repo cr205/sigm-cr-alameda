@@ -1,0 +1,17 @@
+node_modules/
+.firebase/
+dist/
+.env
+.env.*
+!.env.example
+config/*.local.json
+backups/
+*.bundle
+*-debug.log
+firebase-debug.log
+*.pem
+*.p12
+*.key
+*serviceAccount*.json
+*service-account*.json
+.DS_Store

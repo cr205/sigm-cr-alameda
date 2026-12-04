@@ -1,0 +1,76 @@
+VERSIÓN 20 — USUARIOS Y GRUPOS ABIERTOS POR ÁREA
+================================================
+
+PROBLEMA CORREGIDO
+------------------
+Las cuentas creadas en Firebase Authentication no aparecían automáticamente en
+el panel Usuarios porque Authentication solo administra correo y contraseña.
+Los roles de la aplicación se guardan por separado en Realtime Database, dentro
+del nodo /usuarios.
+
+Ahora el panel explica claramente que cada persona necesita dos pasos:
+1. Crear la cuenta en Firebase Authentication > Users.
+2. Agregar el mismo correo en Coordinador > Usuarios y asignarle permisos.
+
+Si el coordinador no puede leer el listado completo de /usuarios, la aplicación
+muestra un aviso visible en lugar de dejar silenciosamente una lista incompleta.
+
+GRUPOS ABIERTOS POR ÁREA DE RECUPERACIÓN
+----------------------------------------
+Al configurar un "Líder de Grupo Abierto", el coordinador debe seleccionar:
+- Solo varones o Solo mujeres.
+- Una o más áreas de recuperación.
+
+Áreas de varones:
+- Áreas Mixtas
+- Adicciones
+- Adicción Sexual
+- Ira Compulsiva
+
+Áreas de mujeres:
+- Áreas Mixtas
+- Codependencia
+- Adicciones
+- Ira Compulsiva
+- Secuelas de Abuso
+
+El líder solamente verá en la aplicación:
+- Los participantes de su sexo y de las áreas asignadas.
+- Las planillas de asistencia correspondientes a esas áreas.
+
+Solamente podrá:
+- Marcar asistencia en sus áreas.
+- Suspender o reactivar reuniones de sus áreas.
+- Imprimir las planillas de sus áreas.
+- Modificar nombre, celular, estado civil e hijos de sus participantes.
+
+SEGURIDAD DE FIREBASE
+---------------------
+Cada usuario de Grupo Abierto guarda un mapa llamado gruposAbiertosAcceso. Las
+reglas verifican ese mapa antes de permitir:
+- Registrar asistencia.
+- Suspender o reactivar una reunión.
+- Modificar los datos personales habilitados.
+
+Los usuarios anteriores que todavía no tengan un área asignada verán un aviso y
+no podrán marcar asistencia hasta que el coordinador los edite y seleccione al
+menos un área.
+
+CÓMO CONFIGURAR LOS USUARIOS YA CREADOS
+---------------------------------------
+1. Entra como Coordinador.
+2. Abre Usuarios.
+3. Por cada cuenta que ya existe en Authentication pero no aparece, pulsa
+   Agregar usuario y escribe exactamente el mismo correo.
+4. Selecciona el rol, el sexo y el área de recuperación.
+5. Guarda.
+
+PUBLICACIÓN OBLIGATORIA
+-----------------------
+Desde la carpeta cr_deploy ejecuta:
+
+  firebase deploy --only hosting,database
+
+Después cierra sesión, vuelve a ingresar como Coordinador y configura las áreas
+de cada Líder de Grupo Abierto. Esta actualización no elimina participantes,
+asistencias ni usuarios existentes.
