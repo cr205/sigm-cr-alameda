@@ -1,13 +1,16 @@
 // Service Worker - Registro de Asistencia CR
 // Estrategia: network-first para el HTML (para recibir actualizaciones),
 // cache-first para íconos/estáticos. Firebase maneja sus propias peticiones.
-const CACHE = "asistencia-cr-v58";
+const CACHE = "asistencia-cr-__RELEASE_CACHE__";
 const CORE = [
   "./",
   "./index.html",
   "./assets/alameda57.css",
   "./assets/calendario58.css",
   "./assets/calendario58.js",
+  "./assets/environment.js",
+  "./assets/release-info.js",
+  "./assets/release-display.js",
   "./assets/xlsx57.js",
   "./participante.html",
   "./manifest.json",
@@ -27,7 +30,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("asistencia-cr-") && k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -36,6 +39,9 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
+
+  // Nunca interceptar peticiones de datos, autenticación o terceros.
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
 
   // No interceptar peticiones a Firebase / Google (datos y auth en tiempo real)
   if (

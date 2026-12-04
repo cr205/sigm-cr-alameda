@@ -1,0 +1,9 @@
+{
+  "apiKey": "REEMPLAZAR",
+  "authDomain": "PROYECTO-PRUEBAS.firebaseapp.com",
+  "databaseURL": "https://PROYECTO-PRUEBAS-default-rtdb.firebaseio.com",
+  "projectId": "PROYECTO-PRUEBAS",
+  "storageBucket": "PROYECTO-PRUEBAS.firebasestorage.app",
+  "messagingSenderId": "REEMPLAZAR",
+  "appId": "REEMPLAZAR"
+}

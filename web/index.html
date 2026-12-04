@@ -213,7 +213,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <img src="icons/icon-192.png" alt="Logo de Celebremos la Recuperación" />
         <span>Celebremos la Recuperación</span>
       </div>
-      <p class="lumina-rights">App creada por Lumina Digital Lab 2026 — Derechos Reservados · Versión 58</p>
+      <p class="lumina-rights">App creada por Lumina Digital Lab 2026 — Derechos Reservados <span data-release-version></span></p>
+      <details class="lumina-rights"><summary>Acerca del sistema</summary><p>SIGM · Sistema Integral de Gestión Ministerial</p><p>Celebremos la Recuperación Alameda</p><p data-release-info>Información de versión no disponible</p></details>
     </div>
   </footer>
 
@@ -248,25 +249,23 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     window.addEventListener("appinstalled", () => { installBtn.style.display = "none"; });
   </script>
 
+  <script type="module" src="assets/release-display.js"></script>
   <script type="module">
     import { createCalendar } from "./assets/calendario58.js";
+    import { firebaseConfig, environment, assertRuntimeEnvironment } from "./assets/environment.js";
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, query, orderByChild, equalTo, set, update, runTransaction, push, onValue, remove, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getDatabase, connectDatabaseEmulator, ref, query, orderByChild, equalTo, set, update, runTransaction, push, onValue, remove, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDpNnDJywMAPw6uQ3cK35H1BmTQ5ci3Jvk",
-      authDomain: "asistencia-cr-alameda.firebaseapp.com",
-      databaseURL: "https://asistencia-cr-alameda-default-rtdb.firebaseio.com",
-      projectId: "asistencia-cr-alameda",
-      storageBucket: "asistencia-cr-alameda.firebasestorage.app",
-      messagingSenderId: "703903946682",
-      appId: "1:703903946682:web:8a42c645336650a2376f83"
-    };
+    assertRuntimeEnvironment();
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
+    if (environment === "development") {
+      connectAuthEmulator(auth, "http://127.0.0.1:9099");
+      connectDatabaseEmulator(db, "127.0.0.1", 9000);
+    }
 
     const fechaAlameda = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/Mendoza", year: "numeric", month: "2-digit", day: "2-digit" });
 

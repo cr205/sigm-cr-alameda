@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createCalendar,initialPlan,setPastoralDate,shiftPlan,publicEntry,fridays} from '../cr_deploy/assets/calendario58.js';
-const source=fs.readFileSync(new URL('../cr_deploy/index.html',import.meta.url),'utf8');
+import {createCalendar,initialPlan,setPastoralDate,shiftPlan,publicEntry,fridays} from '../web/assets/calendario58.js';
+const source=fs.readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
 const catalog=source.match(/const NOMBRES_LECCIONES_PASOS = Object.freeze\((\{[\s\S]*?\})\);/)[1];
 const lessons=Object.fromEntries([...catalog.matchAll(/(\d+): "([^"]+)"/g)].map(m=>[m[1],m[2]]));
 const plan=initialPlan(lessons);

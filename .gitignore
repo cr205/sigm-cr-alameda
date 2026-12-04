@@ -15,3 +15,6 @@ firebase-debug.log
 *serviceAccount*.json
 *service-account*.json
 .DS_Store
+.firebase-debug.log
+firebase-export-*/
+emulator-data/
