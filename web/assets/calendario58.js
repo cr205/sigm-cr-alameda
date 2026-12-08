@@ -129,7 +129,20 @@ export function createCalendar(api) {
     if(!s.ctx.coordinator)return;
     if(act==='init')return operation(s,()=>savePlan(s,initialPlan(lessons)),'Borrador 2027 creado. Aún no se publicó ningún mes.');
     if(!s.plan)return;
-    if(act==='edit'){s.editing=date;return render(s);}
+    if(act==='edit'){
+    s.busy=true;s.error='';s.editing=null;render(s);
+    return read('usuarios').then(directory=>{
+      if(!alive(s))return;
+      s.directory=Object.entries(directory||{})
+        .filter(([,u])=>u&&typeof u==='object'&&u.rol&&(u.email||u.nombre))
+        .map(([key,u])=>({...u,__key:key}));
+      s.editing=date;
+    }).catch(e=>{
+      if(alive(s))s.error='No se pudo leer el directorio: '+e.message;
+    }).finally(()=>{
+      if(alive(s)){s.busy=false;render(s);}
+    });
+  }
     if(act==='cancel'){s.editing=null;return render(s);}
     if(act==='pastor12'||act==='pastor19'){
       try{const next=setPastoralDate(s.plan,act==='pastor12'?'2027-02-12':'2027-02-19');return operation(s,()=>savePlan(s,next),'Fecha pastoral actualizada en borrador.');}catch(e){s.error=e.message;render(s);return;}
@@ -162,7 +175,7 @@ export function createCalendar(api) {
     for(const k of ['kind','title','team','person','personKey','backup','status','note'])e[k]=String(f.get(k)||'').trim();
     if(s.plan.entries[date].provisional && (e.kind!==s.plan.entries[date].kind || e.title!==s.plan.entries[date].title || e.team!==s.plan.entries[date].team)){s.error='Primero definí la fecha pastoral. Mientras tanto podés asignar responsables y observaciones.';return render(s);}
     if(!e.title){s.error='Ingresá un título.';return render(s);}
-    if(e.personKey&&!s.ctx.users.some(u=>u.__key===e.personKey)){s.error='El usuario ya no está en el directorio. Seleccioná otro.';return render(s);}
+    if(e.personKey&&!(s.directory||[]).some(u=>u.__key===e.personKey)){s.error='El usuario ya no está en el directorio. Seleccioná otro.';return render(s);}
     if(e.personKey&&!e.person){s.error='Ingresá el nombre visible del responsable.';return render(s);}
     if(e.person&&e.backup&&e.person.toLowerCase()===e.backup.toLowerCase()){s.error='El responsable y el suplente deben ser diferentes.';return render(s);}
     s.editing=null;operation(s,()=>savePlan(s,next),'Asignación guardada en borrador.');
@@ -170,8 +183,8 @@ export function createCalendar(api) {
   const btn=(act,label,date='',cls='')=>`<button type="button" class="cal58-btn ${cls}" data-act="${act}" ${date?`data-date="${date}"`:''}>${label}</button>`;
   const options=(values,value)=>values.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('');
   function editor(s,date,e){
-    const users=[...s.ctx.users].filter(u=>u.__key&&u.nombre).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
-    const list=users.map(u=>`<option value="${esc(u.__key)}" data-name="${esc(u.nombre)}" ${u.__key===e.personKey?'selected':''}>${esc(u.nombre)} (${esc(u.rol)})</option>`).join('');
+    const users=[...(s.directory||[])].sort((a,b)=>(a.nombre||a.email).localeCompare(b.nombre||b.email,'es'));
+    const list=users.map(u=>`<option value="${esc(u.__key)}" data-name="${esc(u.nombre)}" ${u.__key===e.personKey?'selected':''}>${esc(u.nombre||u.email)} (${esc(u.rol)})</option>`).join('');
     return `<form data-edit class="cal58-edit no-print"><h4>Editar ${esc(date)}</h4><div class="cal58-fields">
       <label>Actividad<select name="kind">${options(['Lección','Testimonio','Especial','Suspendido'],e.kind)}</select></label>
       <label>Equipo<select name="team">${options(['Varones','Mujeres','Especial'],e.team)}</select></label>
