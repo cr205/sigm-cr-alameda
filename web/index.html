@@ -193,6 +193,26 @@
     }
   @media screen {
 .app-header { background: #19384a !important; }
+
+html[data-environment="production"] .app-header {
+  background: #ff6b35 !important;
+  color: #19384a;
+}
+
+html[data-environment="production"] .app-header button {
+  color: #19384a;
+}
+
+html[data-environment="production"] .app-nav .nav-btn {
+  color: #9a3412;
+  background: #fff7ed;
+}
+
+html[data-environment="production"] .app-nav .nav-btn[aria-current="page"],
+html[data-environment="production"] .app-nav .nav-more[open] > summary {
+  background: #ff6b35;
+  color: #19384a;
+}
 .app-nav { border-bottom: 1px solid #cedbe0; }
 .app-nav .nav-btn { color:#19384a; background:#f1f5f6; }
 .app-nav .nav-btn[aria-current="page"] { background:#175e63; color:white; }
@@ -258,6 +278,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     assertRuntimeEnvironment();
+    document.documentElement.dataset.environment = environment;
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
@@ -2636,13 +2657,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         }
         root.innerHTML = `
           <div class="min-h-screen pb-10">
-            <div class="p-4 text-white shadow-lg bg-gradient-to-r from-[#ff6b35] to-[#d9480f]">
+            <div class="app-header p-4 text-white shadow-lg bg-gradient-to-r from-[#ff6b35] to-[#d9480f]">
               <div class="flex items-center justify-center gap-4">
                 <img src="${logo}" alt="Logo de Celebremos la Recuperación" class="h-12 w-auto" />
                 <h1 class="text-2xl font-bold">${title}</h1>
               </div>
             </div>
-            <div class="bg-white p-3 flex flex-wrap justify-center gap-2 shadow-md sticky top-0 z-50">
+            <div class="app-nav bg-white p-3 flex flex-wrap justify-center gap-2 shadow-md sticky top-0 z-50">
               <button onclick="window.__setView('grupos')" class="px-3 py-2 rounded-lg font-bold text-sm bg-orange-50 text-orange-700 nav-btn">⬅️ Volver a Grupos</button>
             </div>
             <div class="p-4 max-w-6xl mx-auto" id="main-content">
