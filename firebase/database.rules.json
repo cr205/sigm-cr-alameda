@@ -125,6 +125,30 @@
         ".write": "auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador')"
       }
     },
+    "directorio_ministerial": {
+      ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
+      "$id": {
+        ".validate": "newData.hasChildren(['nombre','cuenta','activo','funciones'])",
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 120"
+        },
+        "cuenta": {
+          ".validate": "newData.isString() && (newData.val() === '' || root.child('usuarios').child(newData.val()).exists())"
+        },
+        "activo": {
+          ".validate": "newData.isBoolean()"
+        },
+        "funciones": {
+          "$funcion": {
+            ".validate": "($funcion === 'f0' || $funcion === 'f1' || $funcion === 'f2' || $funcion === 'f3' || $funcion === 'f4' || $funcion === 'f5' || $funcion === 'f6') && newData.isBoolean()"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
     "calendario_coordinacion": {
       ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
       ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",

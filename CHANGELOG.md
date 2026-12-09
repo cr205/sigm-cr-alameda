@@ -2,6 +2,12 @@
 
 El formato sigue SemVer: MAJOR.MINOR.PATCH y sufijos alpha, beta y rc. Las fechas documentan entregas locales, no despliegues.
 
+## 1.1.0-beta.1 — 2026-12-08
+
+- Directorio ministerial privado de coordinación, con funciones y cuenta personal opcional.
+- Asignación de lecciones y testimonios por nombre; confirmación manual cuando no hay cuenta.
+- Conserva las asignaciones anteriores y la separación de datos publicados.
+
 ## 1.1.0-alpha.2 — 2026-12-04 (base técnica)
 
 - Historial Git de la V57 y la V58 preliminar; ramas `main` y `develop` y etiquetas de referencia.
