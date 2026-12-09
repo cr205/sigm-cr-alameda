@@ -1,18 +1,24 @@
-// CR Alameda v58: calendario ministerial. No accede a fichas de participantes.
+// CR Alameda: solo coordinación consulta fichas para seleccionar servidores.
 export const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const clone = v => JSON.parse(JSON.stringify(v));
 const pad = v => String(v).padStart(2,'0');
 const iso = d => d.toISOString().slice(0,10);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const estados = ['Pendiente','Confirmado','No disponible'];
-const funciones = ['Lecciones','Testimonios','Grupo abierto','Grupo de pasos','Bienvenida','Adoración','Coordinación'];
-const directoryPath='directorio_ministerial';
-const roleFunction={'Líder de Grupo Abierto':'f2','Líder de Grupo Cerrado':'f3','Líder de Bienvenida':'f4','Coordinador':'f6'};
-const accountName=u=>String(u.nombre||u.email||u.__key);
-const pendingUsers=s=>(s.directory||[]).filter(u=>!(s.members||[]).some(m=>m.cuenta===u.__key)).sort((a,b)=>accountName(a).localeCompare(accountName(b),'es'));
-const suggestedMember=u=>u?{nombre:String(u.nombre||'').trim(),cuenta:u.__key,activo:true,funciones:roleFunction[u.rol]?{[roleFunction[u.rol]]:true}:{}}:{};
-
-const records=o=>Object.entries(o||{}).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>({...v,id}));
+// El padrón se deriva de las fichas existentes; no se crean registros paralelos.
+export function servingLeaders(participants, users) {
+  const openAccounts=Object.entries(users||{}).filter(([,u])=>u?.rol==='Líder de Grupo Abierto');
+  return Object.entries(participants||{}).filter(([,p])=>p?.sirveCelebremos===true&&typeof p.nombre==='string'&&p.nombre.trim()).map(([id,p])=>{
+    const email=String(p.correoPortal||'').trim().toLowerCase();
+    const key=email.replace(/\./g,',');
+    const unique=email&&Object.values(participants||{}).filter(x=>String(x?.correoPortal||'').trim().toLowerCase()===email).length===1;
+    const account=unique?openAccounts.find(([k])=>k===key):null;
+    return {id,nombre:p.nombre.trim(),cuenta:account?.[0]||''};
+  }).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')||a.id.localeCompare(b.id));
+}
+export function encounterMessage(date,e){
+  return ['*Celebremos la Recuperación · Alameda*','📅 Viernes '+date.slice(8,10)+'/'+date.slice(5,7)+'/'+date.slice(0,4),e.provisional?'Fecha a definir':'',e.kind+' · '+e.team,'*'+e.title+'*','Responsable: '+(e.person||'Por asignar'),e.backup?'Suplente: '+e.backup:''].filter(Boolean).join('\n');
+}
 
 export function fridays(year, firstMonth=0) {
   const d=new Date(Date.UTC(year,firstMonth,1));
@@ -74,14 +80,13 @@ export function createCalendar(api) {
       if(e.target.matches('[data-ministerial]')){
         const member=(s.members||[]).find(m=>m.id===e.target.value);
         const form=e.target.form;
-        if(member&&form){
+        if(form&&member){
           form.elements.person.value=member.nombre;
-          form.elements.personKey.value=(s.directory||[]).some(u=>u.__key===member.cuenta)?member.cuenta:'';
-        }
+          form.elements.personKey.value=member.cuenta;
+        }else if(form){form.elements.person.value='';form.elements.personKey.value='';}
       }
-      if(e.target.matches('[data-person]')){const option=e.target.selectedOptions[0];const input=el.querySelector('[name=person]');if(e.target.value&&option&&input)input.value=option.dataset.name;}
     });
-    el.addEventListener('submit',e=>{if(e.target.matches('[data-member]')){e.preventDefault();saveMember(s,e.target);}else if(e.target.matches('[data-edit]')){e.preventDefault();saveEdit(s,e.target);}});
+    el.addEventListener('submit',e=>{if(e.target.matches('[data-edit]')){e.preventDefault();saveEdit(s,e.target);}});
     load(s);
   }
   const read=async path=>(await get(ref(db,path))).val();
@@ -128,28 +133,40 @@ export function createCalendar(api) {
     await update(ref(db),{[`calendario_lideres/${m}`]:{entries,revision:s.plan.revision,publishedAt:Date.now()},[`calendario_asignaciones/${m}`]:Object.keys(assigned).length?assigned:null});
   }
   async function readDirectory(s){
-    const [users,members]=await Promise.all([read('usuarios'),read(directoryPath)]);
+    const [users,participants]=await Promise.all([read('usuarios'),read('participantes')]);
     if(!alive(s))return;
-    s.directory=Object.entries(users||{}).filter(([,u])=>u&&typeof u==='object'&&u.rol&&(u.email||u.nombre)).map(([key,u])=>({...u,__key:key}));
-    s.members=records(members).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
-  }
-  function saveMember(s,form){
-    if(!s.ctx.coordinator||s.busy||!s.showDirectory)return;
-    const f=new FormData(form), nombre=String(f.get('nombre')||'').trim(), cuenta=String(f.get('cuenta')||'');
-    const id=s.memberEditing||globalThis.crypto.randomUUID();
-    if(!nombre||nombre.length>120){s.error='Ingresá un nombre válido.';return render(s);}
-    if(cuenta&&!(s.directory||[]).some(u=>u.__key===cuenta)){s.error='La cuenta seleccionada no está disponible.';return render(s);}
-    if(cuenta&&(s.members||[]).some(m=>m.id!==id&&m.cuenta===cuenta)){s.error='Esa cuenta ya está vinculada a otro líder.';return render(s);}
-    const registro={nombre,cuenta,activo:f.get('activo')==='si',funciones:Object.fromEntries(funciones.map((_,i)=>['f'+i,f.get('f'+i)==='on']))};
-    return operation(s,async()=>{await set(ref(db,directoryPath+'/'+id),registro);await readDirectory(s);s.memberEditing=null;s.memberSource=null;},'Ficha ministerial guardada.');
+    s.members=servingLeaders(participants,users);
   }
   function action(s,act,date){
     if(!alive(s)||s.busy)return;
-    if(act==='refresh')return s.showDirectory&&s.ctx.coordinator?operation(s,()=>readDirectory(s),'Directorio actualizado.'):load(s);
+    if(act==='refresh')return load(s);
     if(act==='print'){window.print();return;}
     if(act==='prev'||act==='next'){s.month=pad(Math.max(1,Math.min(12,Number(s.month)+(act==='prev'?-1:1))));s.annual=false;return load(s);}
     if(act==='annual'){s.annual=!s.annual;s.editing=null;return render(s);}
-    if(act==='mode'){s.mode=s.mode==='draft'?'published':'draft';s.showDirectory=false;s.annual=false;s.editing=null;return render(s);}
+    if(act==='mode'){s.mode=s.mode==='draft'?'published':'draft';s.annual=false;s.editing=null;return render(s);}
+    if((act==='share-day'||act==='download-day')&&s.ctx.coordinator){
+      const e=s.mode==='draft'?s.plan?.entries?.[date]:s.published?.entries?.[date];
+      if(!e)return;
+      const message=encounterMessage(date,e)+(s.mode==='draft'?'\nProgramación en borrador, sujeta a cambios.':'');
+      if(act==='share-day')window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+      else {
+        const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1550;
+        const c=canvas.getContext('2d');c.fillStyle='#fff7ed';c.fillRect(0,0,1080,1550);
+        c.fillStyle='#c2410c';c.fillRect(0,0,1080,190);
+        c.fillStyle='#fff';c.font='bold 46px sans-serif';c.fillText('Celebremos la Recuperación',60,85);c.font='34px sans-serif';c.fillText('ALAMEDA · NUESTROS VIERNES',60,145);
+        let y=285;
+        for(const line of message.split('\n').slice(1)){
+          c.fillStyle='#173647';c.font=(line.startsWith('*')?'bold ':'')+'42px sans-serif';
+          let current='';
+          for(const word of line.replace(/\*/g,'').split(/\s+/)){
+            if(current&&c.measureText(current+' '+word).width>950){c.fillText(current,60,y);y+=55;current=word;}else current+=(current?' ':'')+word;
+          }
+          c.fillText(current,60,y);y+=78;
+        }
+        const a=document.createElement('a');a.download='CR-Alameda-'+date+'.png';a.href=canvas.toDataURL('image/png');a.click();
+      }
+      return;
+    }
     if(act==='copy'){
       const rows=s.ctx.coordinator&&s.mode==='draft'?(s.annual?sortedEntries(s.plan):monthEntries(s)):publishedRows(s);
       const text=`CR Alameda · ${s.annual?s.year:monthLabel(s.year,s.month)}${s.ctx.coordinator&&s.mode==='draft'?' (borrador)':''}\n\n`+rows.map(([d,e])=>`${d.slice(8,10)}/${d.slice(5,7)} · ${e.title} · ${e.team}${e.provisional?' (a definir)':''}\n${e.person||'Responsable a definir'}`).join('\n\n');
@@ -160,19 +177,6 @@ export function createCalendar(api) {
       return operation(s,()=>set(ref(db,ownPath(s.year,s.month,s.ctx.key)+`/${date}/status`),act==='confirm'?'Confirmado':'No disponible'),'Respuesta guardada.');
     }
     if(!s.ctx.coordinator)return;
-    if(act==='directory'){
-      s.showDirectory=!s.showDirectory;s.memberEditing=null;s.memberSource=null;s.editing=null;s.error='';s.msg='';
-      if(!s.showDirectory)return render(s);
-      return operation(s,()=>readDirectory(s),'');
-    }
-    if(act==='member-edit'){s.memberEditing=date;s.memberSource=null;return render(s);}
-    if(act==='member-new'){s.memberEditing=null;s.memberSource=null;return render(s);}
-    if(act==='member-from-user'){
-      if(!s.showDirectory)return;
-      const user=pendingUsers(s)[Number(date)];
-      if(!user)return;
-      s.memberEditing=null;s.memberSource=user.__key;s.error='';render(s);s.el.querySelector?.('[data-member]')?.scrollIntoView?.({block:'nearest'});return;
-    }
     if(act==='init')return operation(s,()=>savePlan(s,initialPlan(lessons)),'Borrador 2027 creado. Aún no se publicó ningún mes.');
     if(!s.plan)return;
     if(act==='edit'){
@@ -180,7 +184,7 @@ export function createCalendar(api) {
       return readDirectory(s).then(()=>{
         if(!alive(s))return;
         s.editing=date;
-      }).catch(e=>{if(alive(s))s.error='No se pudo leer el directorio de usuarios: '+e.message;})
+      }).catch(e=>{if(alive(s))s.error='No se pudieron leer las fichas de servicio: '+e.message;})
         .finally(()=>{if(alive(s)){s.busy=false;render(s);}});
     }
     if(act==='cancel'){s.editing=null;return render(s);}
@@ -216,59 +220,41 @@ export function createCalendar(api) {
     const memberId=String(f.get('memberId')||'');
     if(memberId){
       const member=(s.members||[]).find(m=>m.id===memberId);
-      if(!member||(!member.activo&&memberId!==s.plan.entries[date].memberId)){s.error='Elegí un líder ministerial activo.';return render(s);}
-      e.memberId=memberId;e.person=member.nombre;
-      e.personKey=(s.directory||[]).some(u=>u.__key===member.cuenta)?member.cuenta:'';
-    }else delete e.memberId;
+      if(!member){s.error='Elegí una ficha marcada como servicio activo.';return render(s);}
+      e.memberId=memberId;e.person=member.nombre;e.personKey=member.cuenta;
+    }else{
+      delete e.memberId;
+      // Una asignación anterior mantiene su vínculo solo si el responsable no cambió.
+      e.personKey=e.person===s.plan.entries[date].person?s.plan.entries[date].personKey||'':'';
+    }
     if(s.plan.entries[date].provisional && (e.kind!==s.plan.entries[date].kind || e.title!==s.plan.entries[date].title || e.team!==s.plan.entries[date].team)){s.error='Primero definí la fecha pastoral. Mientras tanto podés asignar responsables y observaciones.';return render(s);}
     if(!e.title){s.error='Ingresá un título.';return render(s);}
-    if(e.personKey&&!(s.directory||[]).some(u=>u.__key===e.personKey)){s.error='El usuario ya no está en el directorio. Seleccioná otro.';return render(s);}
     if(e.personKey&&!e.person){s.error='Ingresá el nombre visible del responsable.';return render(s);}
     if(e.person&&e.backup&&e.person.toLowerCase()===e.backup.toLowerCase()){s.error='El responsable y el suplente deben ser diferentes.';return render(s);}
     s.editing=null;operation(s,()=>savePlan(s,next),'Asignación guardada en borrador.');
   }
   const btn=(act,label,date='',cls='')=>`<button type="button" class="cal58-btn ${cls}" data-act="${act}" ${date?`data-date="${date}"`:''}>${label}</button>`;
   const options=(values,value)=>values.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('');
-  function directoryPanel(s){
-    const pending=pendingUsers(s);
-    const source=pending.find(u=>u.__key===s.memberSource);
-    const editing=(s.members||[]).find(m=>m.id===s.memberEditing)||suggestedMember(source);
-    const users=(s.directory||[]).filter(u=>u.__key===editing.cuenta||!(s.members||[]).some(m=>m.cuenta===u.__key)).map(u=>`<option value="${esc(u.__key)}" ${u.__key===editing.cuenta?'selected':''}>${esc(u.nombre||u.email)} (${esc(u.email||u.__key)})</option>`).join('');
-    return `<section class="cal58-edit no-print"><h4>Directorio ministerial</h4><p class="cal58-muted">Personas que sirven en CR, con o sin acceso al sistema. Solo coordinación administra estas fichas.</p>
-      <div class="cal58-summary"><div><strong>${(s.members||[]).length}</strong><span>Fichas ministeriales</span></div><div><strong>${pending.length}</strong><span>Usuarios sin ficha</span></div></div>
-      ${btn('member-new','Nueva persona sin cuenta')}
-      <form data-member class="cal58-edit"><h4>${editing.id?'Editar líder':source?'Completar ficha de usuario':'Registrar líder'}</h4><div class="cal58-fields">
-      <label class="wide">Nombre y apellido<input name="nombre" required maxlength="120" value="${esc(editing.nombre)}"></label>
-      <label class="wide">Cuenta del sistema (opcional)<select name="cuenta"><option value="">Sin cuenta vinculada</option>${users}</select></label>
-      <label>Estado<select name="activo"><option value="si" ${editing.activo!==false?'selected':''}>Activo</option><option value="no" ${editing.activo===false?'selected':''}>Inactivo</option></select></label>
-      <fieldset class="wide"><legend>Funciones ministeriales</legend>${funciones.map((v,i)=>`<label style="display:flex;align-items:center"><input type="checkbox" name="f${i}" ${editing.funciones?.['f'+i]?'checked':''}> ${esc(v)}</label>`).join('')}</fieldset>
-      </div><p class="cal58-muted">Vinculá únicamente la cuenta personal del líder. Sin cuenta, la confirmación se registra desde coordinación.</p><button type="submit" class="cal58-btn primary">Guardar ficha</button></form>
-      <h4>Usuarios ya registrados</h4><p class="cal58-muted">Se muestran automáticamente desde el sistema. No tenés que volver a escribir sus datos. Completá una ficha solo si necesitás registrar funciones ministeriales; las cuentas sin ficha también siguen disponibles para asignar encuentros.</p>
-      ${pending.map((u,i)=>`<div class="cal58-publish"><strong>${esc(accountName(u))}</strong><p>${esc(u.email||u.__key)} · ${esc(u.rol)}</p>${btn('member-from-user','Completar ficha',String(i))}</div>`).join('')||'<p>No hay usuarios pendientes de vincular.</p>'}
-      <h4>Fichas ministeriales</h4>
-      ${(s.members||[]).map(m=>`<div class="cal58-publish"><strong>${esc(m.nombre)}</strong> · ${m.activo?'Activo':'Inactivo'}<p>${funciones.filter((_,i)=>m.funciones?.['f'+i]).map(esc).join(' · ')||'Sin funciones definidas'}</p><p>${m.cuenta?'Cuenta vinculada: '+esc((s.directory||[]).find(u=>u.__key===m.cuenta)?.email||m.cuenta):'Sin cuenta vinculada'}</p>${btn('member-edit','Editar ficha',m.id)}</div>`).join('')||'<p>No hay líderes registrados todavía.</p>'}</section>`;
-  }
   function editor(s,date,e){
-    const users=[...(s.directory||[])].sort((a,b)=>(a.nombre||a.email).localeCompare(b.nombre||b.email,'es'));
-    const list=users.map(u=>`<option value="${esc(u.__key)}" data-name="${esc(u.nombre||u.email)}" ${u.__key===e.personKey?'selected':''}>${esc(u.nombre||u.email)} (${esc(u.rol)})</option>`).join('');
+    const selected=(s.members||[]).find(m=>m.id===e.memberId&&m.nombre===e.person);
     return `<form data-edit class="cal58-edit no-print"><h4>Editar ${esc(date)}</h4><div class="cal58-fields">
       <label>Actividad<select name="kind">${options(['Lección','Testimonio','Especial','Suspendido'],e.kind)}</select></label>
       <label>Equipo<select name="team">${options(['Varones','Mujeres','Especial'],e.team)}</select></label>
       <label class="wide">Título<input name="title" required maxlength="180" value="${esc(e.title)}"></label>
-      <label class="wide">Líder ministerial<select name="memberId" data-ministerial><option value="">Asignación manual / invitado</option>${(s.members||[]).filter(m=>m.activo||m.id===e.memberId).map(m=>`<option value="${esc(m.id)}" ${m.id===e.memberId?'selected':''}>${esc(m.nombre)}${m.activo?'':' (Inactivo)'}</option>`).join('')}</select></label>
-      <label class="wide">Cuenta personal (opcional)<select name="personKey" data-person><option value="">Sin vincular / invitado</option>${e.personKey&&!users.some(u=>u.__key===e.personKey)?`<option value="${esc(e.personKey)}" selected>Usuario anterior (revisar)</option>`:''}${list}</select></label>
+      <label class="wide">Líder ministerial<select name="memberId" data-ministerial><option value="">Asignación manual / invitado / anterior</option>${(s.members||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===selected?.id?'selected':''}>${esc(m.nombre)}</option>`).join('')}</select></label>
+      <input type="hidden" name="personKey" value="${esc(e.personKey)}">
       <label>Responsable (nombre visible)<input name="person" maxlength="120" value="${esc(e.person)}"></label>
       <label>Suplente<input name="backup" maxlength="120" value="${esc(e.backup)}"></label>
       <label>Confirmación interna<select name="status">${options(estados,e.status)}</select></label>
       <label class="wide">Observaciones privadas<textarea name="note" maxlength="1000">${esc(e.note)}</textarea></label>
-      </div><p class="cal58-muted">Si elegís un líder del directorio, se usa su nombre y su cuenta personal (si tiene). Si no tiene cuenta, registrá la confirmación manualmente. Para invitados, elegí asignación manual.</p><div class="cal58-actions"><button class="cal58-btn primary" type="submit">Guardar borrador</button>${btn('cancel','Cancelar')}</div></form>`;
+      </div><p class="cal58-muted">Solo aparecen fichas con “Sirve en Celebremos la Recuperación” marcado. Si su correo personal coincide con una cuenta de Grupo Abierto, podrá confirmar en la web; si no, compartí el encuentro y registrá la confirmación manualmente.</p><div class="cal58-actions"><button class="cal58-btn primary" type="submit">Guardar borrador</button>${btn('cancel','Cancelar')}</div></form>`;
   }
   function row(s,date,e,draft){
     const reply=draft&&e.personKey?s.assignments[e.personKey]?.[date]:null;
     const relevant=reply?.title===e.title&&reply?.team===e.team;
     const own=!draft?s.own[date]:null;
     const status=relevant?reply.status:e.status;
-    return `<article class="cal58-row ${e.team==='Varones'?'men':e.team==='Mujeres'?'women':'special'}"><div class="cal58-date"><small>VIE</small><strong>${date.slice(8)}</strong><small>${date.slice(5,7)}</small></div><div class="cal58-row-main"><div class="cal58-kicker">${esc(e.team)} · ${esc(e.kind)}${e.provisional?' · FECHA A DEFINIR':''}</div><h3>${esc(e.title)}</h3><p>${e.person?'Responsable: '+esc(e.person):'Responsable por asignar'}${e.backup?' · Suplente: '+esc(e.backup):''}</p>${draft?`<p class="cal58-muted">${esc(status||'Pendiente')}${relevant?' · respuesta publicada':''}${e.note?' · '+esc(e.note):''}</p>`:''}${own?`<p><strong>Mi asignación:</strong> ${esc(own.status)}.</p>${s.ctx.readOnly?'':`<div class="cal58-actions no-print">${btn('confirm','Confirmar disponibilidad',date,'primary')}${btn('decline','No puedo asistir',date)}</div>`}`:''}${draft?`<div class="cal58-actions no-print">${btn('edit','Editar / asignar',date)}${!e.provisional?btn('swap','Intercambiar',date)+btn('shift','Insertar especial',date):''}</div>`:''}${draft&&s.editing===date?editor(s,date,e):''}</div></article>`;
+    return `<article class="cal58-row ${e.team==='Varones'?'men':e.team==='Mujeres'?'women':'special'}"><div class="cal58-date"><small>VIE</small><strong>${date.slice(8)}</strong><small>${date.slice(5,7)}</small></div><div class="cal58-row-main"><div class="cal58-kicker">${esc(e.team)} · ${esc(e.kind)}${e.provisional?' · FECHA A DEFINIR':''}</div><h3>${esc(e.title)}</h3><p>${e.person?'Responsable: '+esc(e.person):'Responsable por asignar'}${e.backup?' · Suplente: '+esc(e.backup):''}</p>${draft?`<p class="cal58-muted">${esc(status||'Pendiente')}${relevant?' · respuesta publicada':''}${e.note?' · '+esc(e.note):''}</p>`:''}${own?`<p><strong>Mi asignación:</strong> ${esc(own.status)}.</p>${s.ctx.readOnly?'':`<div class="cal58-actions no-print">${btn('confirm','Confirmar disponibilidad',date,'primary')}${btn('decline','No puedo asistir',date)}</div>`}`:''}${draft?`<div class="cal58-actions no-print">${btn('edit','Editar / asignar',date)}${!e.provisional?btn('swap','Intercambiar',date)+btn('shift','Insertar especial',date):''}</div>`:''}${s.ctx.coordinator?`<div class="cal58-actions no-print">${btn('share-day','Compartir este viernes por WhatsApp',date)}${btn('download-day','Descargar tarjeta PNG',date)}</div>`:''}${draft&&s.editing===date?editor(s,date,e):''}</div></article>`;
   }
   function render(s){
     if(!alive(s))return;
@@ -278,9 +264,8 @@ export function createCalendar(api) {
     const pending=s.plan?.entries?.['2027-02-12']?.provisional||s.plan?.entries?.['2027-02-19']?.provisional;
     const ownCount=Object.keys(s.own||{}).length;
     s.el.innerHTML=`<section class="cal58"><header><p>CELEBREMOS LA RECUPERACIÓN · ALAMEDA</p><h2>${draft?'Calendario de coordinación':'Nuestros viernes'}</h2><p>${draft?'Borrador privado · edición y publicación mensual':'Programación mensual publicada · líderes'}</p></header>
-      <div class="cal58-toolbar no-print">${btn('prev','‹ Anterior')}<label>Mes <select data-month>${MONTHS.map((m,i)=>`<option value="${pad(i+1)}" ${pad(i+1)===s.month?'selected':''}>${m}</option>`).join('')}</select></label>${btn('next','Siguiente ›')}${draft?btn('annual',s.annual?'Vista mensual':'Vista anual'):''}${s.ctx.coordinator?btn('mode',draft?'Ver publicación':'Volver a coordinación'):''}${btn('refresh','Actualizar')}${s.ctx.coordinator?btn('directory',s.showDirectory?'Cerrar directorio':'Directorio de líderes'):''}</div>
+      <div class="cal58-toolbar no-print">${btn('prev','‹ Anterior')}<label>Mes <select data-month>${MONTHS.map((m,i)=>`<option value="${pad(i+1)}" ${pad(i+1)===s.month?'selected':''}>${m}</option>`).join('')}</select></label>${btn('next','Siguiente ›')}${draft?btn('annual',s.annual?'Vista mensual':'Vista anual'):''}${s.ctx.coordinator?btn('mode',draft?'Ver publicación':'Volver a coordinación'):''}${btn('refresh','Actualizar')}</div>
       <h2 class="cal58-period">${esc(label)}</h2>${s.error?`<p role="alert" class="cal58-alert">${esc(s.error)}</p>`:''}${s.msg?`<p role="status" class="cal58-ok">${esc(s.msg)}</p>`:''}
-      ${s.showDirectory&&s.ctx.coordinator?directoryPanel(s):''}
       ${!s.loaded?(!s.error?'<p>Cargando calendario…</p>':''):draft&&!s.plan?`<div class="cal58-empty"><p>Todavía no se creó el borrador 2027.</p>${btn('init','Crear calendario desde febrero', '', 'primary')}</div>`:`${progress}${!draft&&ownCount?`<div class="cal58-ok"><strong>Mis asignaciones del mes: ${ownCount}</strong><p>Las encontrarás señaladas en cada viernes correspondiente.</p></div>`:''}${draft&&pending?`<div class="cal58-alert no-print"><strong>Agenda pastoral pendiente</strong><p>El 12 y el 19 de febrero son intercambiables. Elegí la fecha cuando el pastor confirme.</p><div class="cal58-actions">${btn('pastor12','Pastor: 12/02')}${btn('pastor19','Pastor: 19/02')}</div></div>`:''}
       ${draft&&!all?`<div class="cal58-publish no-print"><p>${s.published?'Existe una versión publicada. Revisá y volvé a publicar después de cambios en el borrador.':'Este mes aún no está publicado.'}</p><div class="cal58-actions">${rows.length?btn('publish','Publicar mes','','primary'):''}${s.published?btn('unpublish','Retirar publicación'):''}</div></div>`:''}
       ${rows.length?`<div class="cal58-actions no-print">${btn('copy','Copiar para WhatsApp')}${btn('print','Imprimir')}</div>${rows.map(([d,e])=>row(s,d,e,draft)).join('')}`:`<div class="cal58-empty">${draft?'No hay encuentros en este mes.':'Coordinación aún no publicó la programación de este mes.'}</div>`}

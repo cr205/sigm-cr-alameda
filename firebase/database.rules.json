@@ -157,7 +157,7 @@
       }
     },
     "calendario_lideres": {
-      ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura'))",
+      ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto'))",
       ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
       "$year": {
         "$month": {
@@ -200,7 +200,7 @@
       "$year": {
         "$month": {
           "$emailKey": {
-            ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Ministerio — Solo lectura')) && $emailKey === auth.token.email.toLowerCase().replace('.', ',')",
+            ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto')) && $emailKey === auth.token.email.toLowerCase().replace('.', ',')",
             "$date": {
               ".validate": "newData.hasChildren(['title','team','status'])",
               "title": {
@@ -210,7 +210,7 @@
                 ".validate": "newData.isString()"
               },
               "status": {
-                ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Cerrado' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Bienvenida')) && $emailKey === auth.token.email.toLowerCase().replace('.', ',') && data.exists() && newData.exists() && (newData.val() === 'Confirmado' || newData.val() === 'No disponible')",
+                ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Líder de Grupo Abierto')) && $emailKey === auth.token.email.toLowerCase().replace('.', ',') && data.exists() && newData.exists() && (newData.val() === 'Confirmado' || newData.val() === 'No disponible')",
                 ".validate": "newData.val() === 'Pendiente' || newData.val() === 'Confirmado' || newData.val() === 'No disponible'"
               },
               "$other": {

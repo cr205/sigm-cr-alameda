@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createCalendar,initialPlan,setPastoralDate,shiftPlan,publicEntry,fridays} from '../web/assets/calendario58.js';
+import {createCalendar,initialPlan,setPastoralDate,shiftPlan,publicEntry,fridays,servingLeaders,encounterMessage} from '../web/assets/calendario58.js';
 const source=fs.readFileSync(new URL('../web/index.html',import.meta.url),'utf8');
 const catalog=source.match(/const NOMBRES_LECCIONES_PASOS = Object.freeze\((\{[\s\S]*?\})\);/)[1];
 const lessons=Object.fromEntries([...catalog.matchAll(/(\d+): "([^"]+)"/g)].map(m=>[m[1],m[2]]));
@@ -38,6 +38,17 @@ const element=()=>({innerHTML:'',handlers:{},addEventListener(k,f){this.handlers
 const user={__key:'lider@ejemplo,org',nombre:'Líder de prueba',rol:'Líder de Grupo Abierto'};
 write('usuarios/'+user.__key,{nombre:user.nombre,rol:user.rol,email:'lider@ejemplo.org'});
 write('usuarios/sin-nombre@ejemplo,org',{rol:user.rol,email:'sin-nombre@ejemplo.org'});
+write('participantes/p1',{nombre:user.nombre,sirveCelebremos:true,correoPortal:'lider@ejemplo.org'});
+write('participantes/p2',{nombre:'Servidor sin cuenta',sirveCelebremos:true});
+write('participantes/p3',{nombre:'Persona no servidora',sirveCelebremos:false});
+assert.equal(servingLeaders(data.participantes,data.usuarios).length,2);
+assert.equal(servingLeaders(data.participantes,data.usuarios)[0].cuenta,user.__key);
+assert.equal(servingLeaders({...data.participantes,p4:{nombre:'Otro',correoPortal:'lider@ejemplo.org'}},data.usuarios)[0].cuenta,'');
+const rules=JSON.parse(fs.readFileSync(new URL('../firebase/database.rules.json',import.meta.url),'utf8')).rules;
+for(const rule of [rules.calendario_lideres['.read'],rules.calendario_asignaciones.$year.$month.$emailKey['.read'],rules.calendario_asignaciones.$year.$month.$emailKey.$date.status['.write']]){
+  assert.match(rule,/Líder de Grupo Abierto/);assert.doesNotMatch(rule,/Líder de Grupo Cerrado|Líder de Bienvenida|Ministerio — Solo lectura/);
+}
+let shared='';window.open=url=>{shared=url};
 const tick=()=>new Promise(r=>setTimeout(r,10));
 const click=async(el,act,date='')=>{el.handlers.click({target:{closest:()=>({dataset:{act,date},disabled:false})},preventDefault(){}});await tick();};
 const coord=element();controller.mount(coord,{key:'coord@ejemplo,org',coordinator:true,readOnly:false,users:[]});await tick();
@@ -46,31 +57,17 @@ coord.handlers.change({target:{matches:s=>s==='[data-month]',value:'02'}});await
 assert.match(coord.innerHTML,/Crear calendario desde febrero/);
 await click(coord,'init');assert.match(coord.innerHTML,/Negación/);
 await click(coord,'pastor12');assert.match(coord.innerHTML,/Fecha pastoral actualizada/);
-await click(coord,'edit','2027-02-05');assert.match(coord.innerHTML,/Observaciones privadas/);assert.ok(coord.innerHTML.includes(user.nombre));assert.ok(coord.innerHTML.includes("sin-nombre@ejemplo.org"));
-coord.handlers.submit({target:{matches:q=>q==='[data-edit]',values:{kind:'Lección',title:'Lección 1 – Negación',team:'Varones',person:user.nombre,personKey:user.__key,backup:'',status:'Pendiente',note:'Nota interna de prueba'}},preventDefault(){}});await tick();
+await click(coord,'edit','2027-02-05');assert.match(coord.innerHTML,/Observaciones privadas/);assert.ok(coord.innerHTML.includes(user.nombre));assert.ok(!coord.innerHTML.includes("sin-nombre@ejemplo.org"));assert.ok(!coord.innerHTML.includes("Persona no servidora"));assert.ok(!coord.innerHTML.includes("Directorio de líderes"));
+coord.handlers.submit({target:{matches:q=>q==='[data-edit]',values:{kind:'Lección',title:'Lección 1 – Negación',team:'Varones',person:user.nombre,memberId:'p1',personKey:user.__key,backup:'',status:'Pendiente',note:'Nota interna de prueba'}},preventDefault(){}});await tick();
 assert.equal(data.calendario_coordinacion['2027'].entries['2027-02-05'].person,user.nombre);assert.equal(data.calendario_coordinacion['2027'].entries['2027-02-05'].personKey,user.__key);
-await click(coord,'directory');assert.match(coord.innerHTML,/Directorio ministerial/);
-coord.handlers.submit({target:{matches:q=>q==='[data-member]',values:{nombre:'Servidor sin cuenta',cuenta:'',activo:'si',f1:'on'}},preventDefault(){}});await tick();
-const member=Object.entries(data.directorio_ministerial)[0];assert.equal(member[1].nombre,'Servidor sin cuenta');assert.equal(member[1].cuenta,'');
-// Reuse existing account, without writing to usuarios or creating a duplicate.
-assert.match(coord.innerHTML,/Usuarios ya registrados/);
-assert.match(coord.innerHTML,/Completar ficha/);
-const originalUsers=copy(data.usuarios);
-await click(coord,'member-from-user','0');
-assert.match(coord.innerHTML,/Completar ficha de usuario/);
-assert.ok(coord.innerHTML.includes('value="'+user.nombre+'"'));
-assert.match(coord.innerHTML,/name="f2" checked/);
-coord.handlers.submit({target:{matches:q=>q==='[data-member]',values:{nombre:user.nombre,cuenta:user.__key,activo:'si',f2:'on'}},preventDefault(){}});await tick();
-assert.deepEqual(data.usuarios,originalUsers);
-assert.equal(Object.values(data.directorio_ministerial).filter(m=>m.cuenta===user.__key).length,1);
-assert.equal((coord.innerHTML.match(/Completar ficha<\/button>/g)||[]).length,1);
-coord.handlers.submit({target:{matches:q=>q==='[data-member]',values:{nombre:user.nombre,cuenta:user.__key,activo:'si',f2:'on'}},preventDefault(){}});await tick();
-assert.match(coord.innerHTML,/ya está vinculada/);
-assert.equal(Object.values(data.directorio_ministerial).filter(m=>m.cuenta===user.__key).length,1);
-await click(coord,'directory');
+await click(coord,'share-day','2027-02-05');
+assert.match(decodeURIComponent(shared),/Lección 1 – Negación/);
+assert.doesNotMatch(decodeURIComponent(shared),/Nota interna|ejemplo.org/);
+assert.match(encounterMessage('2027-02-05',data.calendario_coordinacion['2027'].entries['2027-02-05']),/05\/02\/2027/);
+assert.equal(data.directorio_ministerial,undefined);
 await click(coord,'edit','2027-02-19');assert.match(coord.innerHTML,/Servidor sin cuenta/);
 const entry=data.calendario_coordinacion['2027'].entries['2027-02-19'];
-coord.handlers.submit({target:{matches:q=>q==='[data-edit]',values:{...entry,memberId:member[0],personKey:user.__key,person:'Nombre incorrecto'}},preventDefault(){}});await tick();
+coord.handlers.submit({target:{matches:q=>q==='[data-edit]',values:{...entry,memberId:'p2',personKey:user.__key,person:'Nombre incorrecto'}},preventDefault(){}});await tick();
 assert.equal(data.calendario_coordinacion['2027'].entries['2027-02-19'].person,'Servidor sin cuenta');
 assert.equal(data.calendario_coordinacion['2027'].entries['2027-02-19'].personKey,'');
 await click(coord,'publish');const published=data.calendario_lideres['2027']['02'];assert.equal(published.entries['2027-02-05'].person,user.nombre);assert(!('note' in published.entries['2027-02-05']));assert(!('personKey' in published.entries['2027-02-05']));assert.equal(published.entries['2027-02-19'].person,'Servidor sin cuenta');assert(!('memberId' in published.entries['2027-02-19']));assert(!data.calendario_asignaciones['2027']['02'][user.__key]['2027-02-19']);

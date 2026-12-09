@@ -2,6 +2,12 @@
 
 El formato sigue SemVer: MAJOR.MINOR.PATCH y sufijos alpha, beta y rc. Las fechas documentan entregas locales, no despliegues.
 
+## 1.1.0-beta.3 — 2026-12-09
+
+- Selección de servidores desde fichas existentes; retiro del directorio separado de la interfaz.
+- Compartir un viernes por WhatsApp y descargar tarjeta PNG.
+- Calendario mensual restringido a coordinación y líderes de Grupo Abierto.
+
 ## 1.1.0-beta.2 — 2026-12-09
 
 - Directorio con usuarios existentes visibles automáticamente, sin duplicar cuentas.

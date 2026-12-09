@@ -521,9 +521,9 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       const rol = getRol();
       if (rol === ROLES.COORDINADOR) return ["nuevo","dashboard","lista","asistencias","nuevosAsistentes","grupos","vistaAnual","estadisticas","usuarios","calendario"];
       if (rol === ROLES.ABIERTO)     return ["lista","asistencias","calendario"];
-      if (rol === ROLES.CERRADO)     return ["grupos","asistencias","calendario"];
-      if (rol === ROLES.BIENVENIDA)  return ["nuevo","calendario"];
-      if (rol === ROLES.MINISTERIO)  return ["lista","asistencias","calendario"];
+      if (rol === ROLES.CERRADO)     return ["grupos","asistencias"];
+      if (rol === ROLES.BIENVENIDA)  return ["nuevo"];
+      if (rol === ROLES.MINISTERIO)  return ["lista","asistencias"];
       return [];
     }
 
@@ -3226,13 +3226,13 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
               const portalBadge = isCoordinador() && p.correoPortal
                 ? `<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${portalSubmission?.estadoRevision === 'pendiente' ? 'bg-amber-200 text-amber-900' : portalSubmission?.estadoRevision === 'confirmado' ? 'bg-green-200 text-green-900' : 'bg-cyan-200 text-cyan-900'}">${portalSubmission?.estadoRevision === 'pendiente' ? '⏳ Portal pendiente' : portalSubmission?.estadoRevision === 'confirmado' ? '✅ Portal confirmado' : '🔐 Portal habilitado'}</span>`
                 : '';
-              const searchText = escapeHtml(`${p.nombre || ''} ${getParticipantCode(p)} ${ministryReadOnly ? '' : (p.celular || '')} ${isCoordinador() ? (p.correoPortal || '') : ''}`.toLowerCase());
+              const searchText = escapeHtml(`${p.nombre || ''} ${getParticipantCode(p)} ${ministryReadOnly ? '' : (p.celular || '')} ${isCoordinador() ? (p.correoPortal || '') + (p.sirveCelebremos === true ? ' sirve en CR líder ministerial' : '') : ''}`.toLowerCase());
               const historicalGroupIds = [...new Set(stepsParticipations.map(item => item.grupoId).filter(Boolean))];
               const filterGroup = openLeaderView ? "todos" : (activeSteps?.grupoId || "");
               return `
               <div class="flex justify-between items-center p-4 ${abandono ? 'bg-red-50 border-red-300' : 'bg-orange-50 border-orange-100'} rounded-xl border-2 hover:border-orange-300 cursor-pointer participante-item ${abandono ? 'row-abandono' : ''}" data-id="${p.__backendId}" data-grupo="${escapeHtml(filterGroup)}" data-grupos="${escapeHtml(historicalGroupIds.join('|'))}" data-search="${searchText}">
                 <div>
-                  <p class="font-bold ${abandono ? 'text-red-700' : 'text-gray-800'}">${escapeHtml(p.nombre||"Sin nombre")}${duplicateBadge}${badges}${rolBadge}${grupoBadge}${portalBadge}</p>
+                  <p class="font-bold ${abandono ? 'text-red-700' : 'text-gray-800'}">${escapeHtml(p.nombre||"Sin nombre")}${duplicateBadge}${badges}${rolBadge}${grupoBadge}${portalBadge}${isCoordinador() && p.sirveCelebremos === true ? ' <span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800">Sirve en CR</span>' : ''}</p>
                   <p class="text-xs font-bold text-cyan-700">Código: ${getParticipantCode(p)}</p>
                   ${ministryReadOnly
                     ? `<p class="text-sm text-gray-600">${escapeHtml(p.genero || "Sin género")} · Grupo Abierto: ${escapeHtml(getOpenGroupDisplayName(p))}${activeSteps ? ` · Grupo de Pasos actual: ${escapeHtml(grupoNombre || "Sin asignar")}` : stepsHistory ? ` · Participaciones de Pasos cerradas: ${stepsParticipations.length}` : ""}</p>`
@@ -3474,7 +3474,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
                 <div class="space-y-3">
                   <div class="flex items-center gap-3 bg-white p-3 rounded-xl border-2">
                     <input type="checkbox" id="f-sirveCelebremos" class="w-5 h-5 accent-orange-600" ${p.sirveCelebremos?"checked":""} />
-                    <label for="f-sirveCelebremos" class="font-bold">Sirve en Celebremos la Recuperación</label>
+                    <label for="f-sirveCelebremos" class="font-bold">Sirve en Celebremos la Recuperación</label><span class="text-xs text-gray-600">Incluye a esta persona en la selección de líderes ministeriales del calendario.</span>
                   </div>
                   <div>
                     <label for="f-fechaServicio" class="block font-bold mb-1">Inicio del período actual de servicio</label>
