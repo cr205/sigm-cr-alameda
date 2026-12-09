@@ -30,7 +30,7 @@ console.log('OK: 48 viernes, alternancia, secuencia, fecha pastoral, desplazamie
 const data={};const copy=v=>v==null?null:JSON.parse(JSON.stringify(v));
 const read=p=>p.split('/').filter(Boolean).reduce((a,b)=>a?.[b],data);
 const write=(p,v)=>{const keys=p.split('/').filter(Boolean),last=keys.pop();let obj=data;for(const k of keys)obj=obj[k]??={};if(v===null)delete obj[last];else obj[last]=copy(v);};
-const api={db:{},ref:(_,p='')=>p,lessons,get:async p=>({val:()=>copy(read(p))}),set:async(p,v)=>write(p,v),update:async(_,o)=>Object.entries(o).forEach(([p,v])=>write(p,v),),runTransaction:async(p,f)=>{const v=f(copy(read(p)));if(v===undefined)return {committed:false};write(p,v);return {committed:true};}};
+const api={db:{},ref:(_,p='')=>p,lessons,get:async p=>({val:()=>copy(read(p))}),set:async(p,v)=>write(p,v),update:async(_,o)=>Object.entries(o).forEach(([p,v])=>write(p,v),),runTransaction:async(p,f)=>{const current=copy(read(p));let v=f(null);if(v===undefined)return {committed:false};if(current!==null){v=f(current);if(v===undefined)return {committed:false};}if(v.revision!==(current?.revision||0)+1)throw Error('PERMISSION_DENIED');write(p,v);return {committed:true};}};
 const originalFormData=globalThis.FormData;globalThis.FormData=class {constructor(form){this.values=form.values}get(k){return this.values[k]}};
 globalThis.window={confirm:()=>true,prompt:()=>null,print:()=>{}};
 const controller=createCalendar(api);

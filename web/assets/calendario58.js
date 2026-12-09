@@ -91,7 +91,7 @@ export function createCalendar(api) {
   async function savePlan(s,next){
     const expected=s.plan?.revision||0;
     next.revision=expected+1;
-    const r=await runTransaction(ref(db,`calendario_coordinacion/${s.year}`),current=>(current?.revision||0)===expected?next:undefined,{applyLocally:false});
+    const r=await runTransaction(ref(db,`calendario_coordinacion/${s.year}`),current=>current===null||(current?.revision||0)===expected?next:undefined,{applyLocally:false});
     if(!r.committed)throw Error('Otro coordinador modificó el calendario. Recargá antes de volver a editar.');
   }
   function monthEntries(s){return sortedEntries(s.plan).filter(([d])=>d.slice(5,7)===s.month);}

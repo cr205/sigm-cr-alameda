@@ -129,7 +129,7 @@
       ".read": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
       ".write": "(auth != null && auth.token.email != null && (auth.token.email.toLowerCase() === 'celebremosmdz@gmail.com' || root.child('usuarios').child(auth.token.email.toLowerCase().replace('.', ',')).child('rol').val() === 'Coordinador'))",
       "$year": {
-        ".validate": "newData.hasChildren(['revision','entries']) && newData.child('revision').isNumber() && newData.child('revision').val() >= 1"
+        ".validate": "newData.hasChildren(['revision','entries']) && newData.child('revision').isNumber() && newData.child('revision').val() === (data.exists() ? data.child('revision').val() + 1 : 1)"
       }
     },
     "calendario_lideres": {
