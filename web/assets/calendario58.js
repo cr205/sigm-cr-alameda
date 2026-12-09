@@ -77,13 +77,17 @@ export function createCalendar(api) {
     el.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b&&!b.disabled){e.preventDefault();action(s,b.dataset.act,b.dataset.date||'');}});
     el.addEventListener('change',e=>{
       if(e.target.matches('[data-month]')){s.month=e.target.value;s.annual=false;s.editing=null;load(s);}
-      if(e.target.matches('[data-ministerial]')){
-        const member=(s.members||[]).find(m=>m.id===e.target.value);
+      if(e.target.matches('[data-responsible]')){
         const form=e.target.form;
-        if(form&&member){
-          form.elements.person.value=member.nombre;
-          form.elements.personKey.value=member.cuenta;
-        }else if(form){form.elements.person.value='';form.elements.personKey.value='';}
+        if(form){
+          const guest=form.querySelector('[data-guest]');
+          const input=form.elements.guestName;
+          guest.hidden=e.target.value!=='guest';
+          input.disabled=guest.hidden;
+          input.required=!guest.hidden;
+          if(!guest.hidden)input.focus();
+          form.elements.status.value='Pendiente';
+        }
       }
     });
     el.addEventListener('submit',e=>{if(e.target.matches('[data-edit]')){e.preventDefault();saveEdit(s,e.target);}});
@@ -216,17 +220,24 @@ export function createCalendar(api) {
   function saveEdit(s,form){
     if(!s.ctx.coordinator||!s.plan?.entries[s.editing]||s.busy)return;
     const f=new FormData(form),next=clone(s.plan),date=s.editing,e=next.entries[date];
-    for(const k of ['kind','title','team','person','personKey','backup','status','note'])e[k]=String(f.get(k)||'').trim();
-    const memberId=String(f.get('memberId')||'');
-    if(memberId){
-      const member=(s.members||[]).find(m=>m.id===memberId);
+    const previous=s.plan.entries[date];
+    for(const k of ['kind','title','team','backup','status','note'])e[k]=String(f.get(k)||'').trim();
+    const choice=String(f.get('responsible')||'');
+    if(choice.startsWith('member:')){
+      const member=(s.members||[]).find(m=>m.id===choice.slice(7));
       if(!member){s.error='Elegí una ficha marcada como servicio activo.';return render(s);}
-      e.memberId=memberId;e.person=member.nombre;e.personKey=member.cuenta;
-    }else{
-      delete e.memberId;
-      // Una asignación anterior mantiene su vínculo solo si el responsable no cambió.
-      e.personKey=e.person===s.plan.entries[date].person?s.plan.entries[date].personKey||'':'';
-    }
+      e.memberId=member.id;e.person=member.nombre;e.personKey=member.cuenta;
+    }else if(choice==='saved'&&previous.person){
+      // Conservar la asignación histórica tal como fue guardada, incluso sin ficha activa.
+      e.person=previous.person;e.personKey=previous.personKey||'';
+    }else if(choice==='guest'){
+      e.person=String(f.get('guestName')||'').trim();
+      if(!e.person||e.person.length>120){s.error='Ingresá el nombre del invitado (hasta 120 caracteres).';return render(s);}
+      e.personKey='';delete e.memberId;
+    }else if(choice===''){
+      e.person='';e.personKey='';delete e.memberId;
+      e.status='Pendiente';
+    }else{s.error='Seleccioná un responsable válido.';return render(s);}
     if(s.plan.entries[date].provisional && (e.kind!==s.plan.entries[date].kind || e.title!==s.plan.entries[date].title || e.team!==s.plan.entries[date].team)){s.error='Primero definí la fecha pastoral. Mientras tanto podés asignar responsables y observaciones.';return render(s);}
     if(!e.title){s.error='Ingresá un título.';return render(s);}
     if(e.personKey&&!e.person){s.error='Ingresá el nombre visible del responsable.';return render(s);}
@@ -236,18 +247,25 @@ export function createCalendar(api) {
   const btn=(act,label,date='',cls='')=>`<button type="button" class="cal58-btn ${cls}" data-act="${act}" ${date?`data-date="${date}"`:''}>${label}</button>`;
   const options=(values,value)=>values.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('');
   function editor(s,date,e){
-    const selected=(s.members||[]).find(m=>m.id===e.memberId&&m.nombre===e.person);
+    const members=s.members||[];
+    const selected=members.find(m=>m.id===e.memberId&&m.nombre===e.person);
+    const saved=!!e.person&&!selected;
+    const count=members.length;
     return `<form data-edit class="cal58-edit no-print"><h4>Editar ${esc(date)}</h4><div class="cal58-fields">
       <label>Actividad<select name="kind">${options(['Lección','Testimonio','Especial','Suspendido'],e.kind)}</select></label>
       <label>Equipo<select name="team">${options(['Varones','Mujeres','Especial'],e.team)}</select></label>
       <label class="wide">Título<input name="title" required maxlength="180" value="${esc(e.title)}"></label>
-      <label class="wide">Líder ministerial<select name="memberId" data-ministerial><option value="">Asignación manual / invitado / anterior</option>${(s.members||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===selected?.id?'selected':''}>${esc(m.nombre)}</option>`).join('')}</select></label>
-      <input type="hidden" name="personKey" value="${esc(e.personKey)}">
-      <label>Responsable (nombre visible)<input name="person" maxlength="120" value="${esc(e.person)}"></label>
+      <label class="wide">Responsable del encuentro<select name="responsible" data-responsible>
+        <option value="" ${!e.person?'selected':''}>${count?'Seleccioná quién realizará el encuentro':'Por asignar — no hay líderes disponibles'}</option>
+        ${saved?`<option value="saved" selected>${esc(e.person)} (asignación actual)</option>`:''}
+        ${members.map(m=>`<option value="member:${esc(m.id)}" ${m.id===selected?.id?'selected':''}>${esc(m.nombre)}</option>`).join('')}
+        <option value="guest">Invitado externo…</option>
+      </select><span class="cal58-muted">${count?`${count} líder${count===1?'':'es'} disponible${count===1?'':'s'} · fichas de servicio activo.`:'No hay fichas marcadas como “Sirve en Celebremos”. Marcá a los líderes desde Participantes.'}</span></label>
+      <label class="wide" data-guest hidden>Nombre del invitado<input name="guestName" maxlength="120" disabled placeholder="Nombre y apellido"></label>
       <label>Suplente<input name="backup" maxlength="120" value="${esc(e.backup)}"></label>
       <label>Confirmación interna<select name="status">${options(estados,e.status)}</select></label>
       <label class="wide">Observaciones privadas<textarea name="note" maxlength="1000">${esc(e.note)}</textarea></label>
-      </div><p class="cal58-muted">Solo aparecen fichas con “Sirve en Celebremos la Recuperación” marcado. Si su correo personal coincide con una cuenta de Grupo Abierto, podrá confirmar en la web; si no, compartí el encuentro y registrá la confirmación manualmente.</p><div class="cal58-actions"><button class="cal58-btn primary" type="submit">Guardar borrador</button>${btn('cancel','Cancelar')}</div></form>`;
+      </div><p class="cal58-muted">El responsable seleccionado podrá confirmar desde su cuenta si está vinculada a Grupo Abierto. Si no tiene acceso, compartile el encuentro por WhatsApp y registrá su respuesta aquí.</p><div class="cal58-actions"><button class="cal58-btn primary" type="submit">Guardar borrador</button>${btn('cancel','Cancelar')}</div></form>`;
   }
   function row(s,date,e,draft){
     const reply=draft&&e.personKey?s.assignments[e.personKey]?.[date]:null;
