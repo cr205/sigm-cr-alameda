@@ -2,6 +2,7 @@ import {readFileSync, writeFileSync, cpSync, rmSync, mkdirSync, existsSync} from
 import {resolve, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 export const root=resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const readJson=p=>JSON.parse(readFileSync(join(root,p),'utf8'));
 export const version=readFileSync(join(root,'VERSION'),'utf8').trim();
@@ -37,10 +38,18 @@ export function build(environment='development',target=join(root,'dist')){
   try {revision=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim(); if(execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim()) revision+='-local';}catch{}
   rmSync(target,{recursive:true,force:true});mkdirSync(target,{recursive:true});
   cpSync(join(root,'web'),target,{recursive:true});
+  const calendar=readFileSync(join(target,'assets/calendario58.js'));
+  const calendarHash=createHash('sha256').update(calendar).digest('hex').slice(0,16);
+  const calendarFile='calendario58.'+calendarHash+'.js';
+  writeFileSync(join(target,'assets',calendarFile),calendar);
+  const indexFile=join(target,'index.html');
+  const indexHtml=readFileSync(indexFile,'utf8');
+  if(!indexHtml.includes('./assets/calendario58.js'))throw new Error('Calendar import not found');
+  writeFileSync(indexFile,indexHtml.replace('./assets/calendario58.js','./assets/'+calendarFile));
   const release={version,environment,revision};
   writeFileSync(join(target,'assets/release-info.js'),`export const release = Object.freeze(${JSON.stringify(release)});\n`);
   writeFileSync(join(target,'assets/environment.js'),`export const environment = ${JSON.stringify(environment)};\nexport const firebaseConfig = Object.freeze(${JSON.stringify(config)});\nexport function assertRuntimeEnvironment(){\n  const host = location.hostname;\n  const allowed = environment === 'development' ? ['localhost','127.0.0.1'] : [firebaseConfig.projectId + '.web.app',firebaseConfig.projectId + '.firebaseapp.com'];\n  if(!allowed.includes(host)) throw new Error('Entorno no autorizado para este dominio.');\n}\n`);
-  const sw=join(target,'sw.js');writeFileSync(sw,readFileSync(sw,'utf8').replace('__RELEASE_CACHE__',`${version}-${environment}-${revision}`));
+  const sw=join(target,'sw.js');writeFileSync(sw,readFileSync(sw,'utf8').replace('__RELEASE_CACHE__',`${version}-${environment}-${revision}-${calendarHash}`).replace("./assets/calendario58.js","./assets/"+calendarFile));
   console.log(`Build ${version} | ${environment} | ${config.projectId}`);return config;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){try{build(process.argv[2]||'development');}catch(e){console.error(e.message);process.exitCode=1;}}
