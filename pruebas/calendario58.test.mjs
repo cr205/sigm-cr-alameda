@@ -52,6 +52,21 @@ assert.equal(data.calendario_coordinacion['2027'].entries['2027-02-05'].person,u
 await click(coord,'directory');assert.match(coord.innerHTML,/Directorio ministerial/);
 coord.handlers.submit({target:{matches:q=>q==='[data-member]',values:{nombre:'Servidor sin cuenta',cuenta:'',activo:'si',f1:'on'}},preventDefault(){}});await tick();
 const member=Object.entries(data.directorio_ministerial)[0];assert.equal(member[1].nombre,'Servidor sin cuenta');assert.equal(member[1].cuenta,'');
+// Reuse existing account, without writing to usuarios or creating a duplicate.
+assert.match(coord.innerHTML,/Usuarios ya registrados/);
+assert.match(coord.innerHTML,/Completar ficha/);
+const originalUsers=copy(data.usuarios);
+await click(coord,'member-from-user','0');
+assert.match(coord.innerHTML,/Completar ficha de usuario/);
+assert.ok(coord.innerHTML.includes('value="'+user.nombre+'"'));
+assert.match(coord.innerHTML,/name="f2" checked/);
+coord.handlers.submit({target:{matches:q=>q==='[data-member]',values:{nombre:user.nombre,cuenta:user.__key,activo:'si',f2:'on'}},preventDefault(){}});await tick();
+assert.deepEqual(data.usuarios,originalUsers);
+assert.equal(Object.values(data.directorio_ministerial).filter(m=>m.cuenta===user.__key).length,1);
+assert.equal((coord.innerHTML.match(/Completar ficha<\/button>/g)||[]).length,1);
+coord.handlers.submit({target:{matches:q=>q==='[data-member]',values:{nombre:user.nombre,cuenta:user.__key,activo:'si',f2:'on'}},preventDefault(){}});await tick();
+assert.match(coord.innerHTML,/ya está vinculada/);
+assert.equal(Object.values(data.directorio_ministerial).filter(m=>m.cuenta===user.__key).length,1);
 await click(coord,'directory');
 await click(coord,'edit','2027-02-19');assert.match(coord.innerHTML,/Servidor sin cuenta/);
 const entry=data.calendario_coordinacion['2027'].entries['2027-02-19'];

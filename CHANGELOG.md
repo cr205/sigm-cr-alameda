@@ -2,6 +2,11 @@
 
 El formato sigue SemVer: MAJOR.MINOR.PATCH y sufijos alpha, beta y rc. Las fechas documentan entregas locales, no despliegues.
 
+## 1.1.0-beta.2 — 2026-12-09
+
+- Directorio con usuarios existentes visibles automáticamente, sin duplicar cuentas.
+- Completar fichas reutiliza nombre, cuenta y función sugerida por el rol; conserva fichas existentes y permisos.
+
 ## 1.1.0-beta.1 — 2026-12-08
 
 - Directorio ministerial privado de coordinación, con funciones y cuenta personal opcional.

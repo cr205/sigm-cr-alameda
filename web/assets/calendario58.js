@@ -7,6 +7,11 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const estados = ['Pendiente','Confirmado','No disponible'];
 const funciones = ['Lecciones','Testimonios','Grupo abierto','Grupo de pasos','Bienvenida','Adoración','Coordinación'];
 const directoryPath='directorio_ministerial';
+const roleFunction={'Líder de Grupo Abierto':'f2','Líder de Grupo Cerrado':'f3','Líder de Bienvenida':'f4','Coordinador':'f6'};
+const accountName=u=>String(u.nombre||u.email||u.__key);
+const pendingUsers=s=>(s.directory||[]).filter(u=>!(s.members||[]).some(m=>m.cuenta===u.__key)).sort((a,b)=>accountName(a).localeCompare(accountName(b),'es'));
+const suggestedMember=u=>u?{nombre:String(u.nombre||'').trim(),cuenta:u.__key,activo:true,funciones:roleFunction[u.rol]?{[roleFunction[u.rol]]:true}:{}}:{};
+
 const records=o=>Object.entries(o||{}).filter(([,v])=>v&&typeof v==='object').map(([id,v])=>({...v,id}));
 
 export function fridays(year, firstMonth=0) {
@@ -136,7 +141,7 @@ export function createCalendar(api) {
     if(cuenta&&!(s.directory||[]).some(u=>u.__key===cuenta)){s.error='La cuenta seleccionada no está disponible.';return render(s);}
     if(cuenta&&(s.members||[]).some(m=>m.id!==id&&m.cuenta===cuenta)){s.error='Esa cuenta ya está vinculada a otro líder.';return render(s);}
     const registro={nombre,cuenta,activo:f.get('activo')==='si',funciones:Object.fromEntries(funciones.map((_,i)=>['f'+i,f.get('f'+i)==='on']))};
-    return operation(s,async()=>{await set(ref(db,directoryPath+'/'+id),registro);await readDirectory(s);s.memberEditing=null;},'Ficha ministerial guardada.');
+    return operation(s,async()=>{await set(ref(db,directoryPath+'/'+id),registro);await readDirectory(s);s.memberEditing=null;s.memberSource=null;},'Ficha ministerial guardada.');
   }
   function action(s,act,date){
     if(!alive(s)||s.busy)return;
@@ -156,12 +161,18 @@ export function createCalendar(api) {
     }
     if(!s.ctx.coordinator)return;
     if(act==='directory'){
-      s.showDirectory=!s.showDirectory;s.memberEditing=null;s.editing=null;s.error='';s.msg='';
+      s.showDirectory=!s.showDirectory;s.memberEditing=null;s.memberSource=null;s.editing=null;s.error='';s.msg='';
       if(!s.showDirectory)return render(s);
       return operation(s,()=>readDirectory(s),'');
     }
-    if(act==='member-edit'){s.memberEditing=date;return render(s);}
-    if(act==='member-new'){s.memberEditing=null;return render(s);}
+    if(act==='member-edit'){s.memberEditing=date;s.memberSource=null;return render(s);}
+    if(act==='member-new'){s.memberEditing=null;s.memberSource=null;return render(s);}
+    if(act==='member-from-user'){
+      if(!s.showDirectory)return;
+      const user=pendingUsers(s)[Number(date)];
+      if(!user)return;
+      s.memberEditing=null;s.memberSource=user.__key;s.error='';render(s);s.el.querySelector?.('[data-member]')?.scrollIntoView?.({block:'nearest'});return;
+    }
     if(act==='init')return operation(s,()=>savePlan(s,initialPlan(lessons)),'Borrador 2027 creado. Aún no se publicó ningún mes.');
     if(!s.plan)return;
     if(act==='edit'){
@@ -219,17 +230,23 @@ export function createCalendar(api) {
   const btn=(act,label,date='',cls='')=>`<button type="button" class="cal58-btn ${cls}" data-act="${act}" ${date?`data-date="${date}"`:''}>${label}</button>`;
   const options=(values,value)=>values.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('');
   function directoryPanel(s){
-    const editing=(s.members||[]).find(m=>m.id===s.memberEditing)||{};
-    const users=(s.directory||[]).map(u=>`<option value="${esc(u.__key)}" ${u.__key===editing.cuenta?'selected':''}>${esc(u.nombre||u.email)} (${esc(u.email||u.__key)})</option>`).join('');
+    const pending=pendingUsers(s);
+    const source=pending.find(u=>u.__key===s.memberSource);
+    const editing=(s.members||[]).find(m=>m.id===s.memberEditing)||suggestedMember(source);
+    const users=(s.directory||[]).filter(u=>u.__key===editing.cuenta||!(s.members||[]).some(m=>m.cuenta===u.__key)).map(u=>`<option value="${esc(u.__key)}" ${u.__key===editing.cuenta?'selected':''}>${esc(u.nombre||u.email)} (${esc(u.email||u.__key)})</option>`).join('');
     return `<section class="cal58-edit no-print"><h4>Directorio ministerial</h4><p class="cal58-muted">Personas que sirven en CR, con o sin acceso al sistema. Solo coordinación administra estas fichas.</p>
-      ${btn('member-new','Nueva ficha')}
-      <form data-member class="cal58-edit"><h4>${editing.id?'Editar líder':'Registrar líder'}</h4><div class="cal58-fields">
+      <div class="cal58-summary"><div><strong>${(s.members||[]).length}</strong><span>Fichas ministeriales</span></div><div><strong>${pending.length}</strong><span>Usuarios sin ficha</span></div></div>
+      ${btn('member-new','Nueva persona sin cuenta')}
+      <form data-member class="cal58-edit"><h4>${editing.id?'Editar líder':source?'Completar ficha de usuario':'Registrar líder'}</h4><div class="cal58-fields">
       <label class="wide">Nombre y apellido<input name="nombre" required maxlength="120" value="${esc(editing.nombre)}"></label>
       <label class="wide">Cuenta del sistema (opcional)<select name="cuenta"><option value="">Sin cuenta vinculada</option>${users}</select></label>
       <label>Estado<select name="activo"><option value="si" ${editing.activo!==false?'selected':''}>Activo</option><option value="no" ${editing.activo===false?'selected':''}>Inactivo</option></select></label>
       <fieldset class="wide"><legend>Funciones ministeriales</legend>${funciones.map((v,i)=>`<label style="display:flex;align-items:center"><input type="checkbox" name="f${i}" ${editing.funciones?.['f'+i]?'checked':''}> ${esc(v)}</label>`).join('')}</fieldset>
       </div><p class="cal58-muted">Vinculá únicamente la cuenta personal del líder. Sin cuenta, la confirmación se registra desde coordinación.</p><button type="submit" class="cal58-btn primary">Guardar ficha</button></form>
-      ${(s.members||[]).map(m=>`<div class="cal58-publish"><strong>${esc(m.nombre)}</strong> · ${m.activo?'Activo':'Inactivo'}<p>${funciones.filter((_,i)=>m.funciones?.['f'+i]).map(esc).join(' · ')||'Sin funciones definidas'}</p><p>${m.cuenta?'Cuenta vinculada':'Sin cuenta vinculada'}</p>${btn('member-edit','Editar ficha',m.id)}</div>`).join('')||'<p>No hay líderes registrados todavía.</p>'}</section>`;
+      <h4>Usuarios ya registrados</h4><p class="cal58-muted">Se muestran automáticamente desde el sistema. No tenés que volver a escribir sus datos. Completá una ficha solo si necesitás registrar funciones ministeriales; las cuentas sin ficha también siguen disponibles para asignar encuentros.</p>
+      ${pending.map((u,i)=>`<div class="cal58-publish"><strong>${esc(accountName(u))}</strong><p>${esc(u.email||u.__key)} · ${esc(u.rol)}</p>${btn('member-from-user','Completar ficha',String(i))}</div>`).join('')||'<p>No hay usuarios pendientes de vincular.</p>'}
+      <h4>Fichas ministeriales</h4>
+      ${(s.members||[]).map(m=>`<div class="cal58-publish"><strong>${esc(m.nombre)}</strong> · ${m.activo?'Activo':'Inactivo'}<p>${funciones.filter((_,i)=>m.funciones?.['f'+i]).map(esc).join(' · ')||'Sin funciones definidas'}</p><p>${m.cuenta?'Cuenta vinculada: '+esc((s.directory||[]).find(u=>u.__key===m.cuenta)?.email||m.cuenta):'Sin cuenta vinculada'}</p>${btn('member-edit','Editar ficha',m.id)}</div>`).join('')||'<p>No hay líderes registrados todavía.</p>'}</section>`;
   }
   function editor(s,date,e){
     const users=[...(s.directory||[])].sort((a,b)=>(a.nombre||a.email).localeCompare(b.nombre||b.email,'es'));
