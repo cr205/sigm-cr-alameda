@@ -378,6 +378,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     let usuariosAdminInitialFetchRequested = false;
     let usuariosAdminSincronizados = false;
     let usuariosAdminLoadError = "";
+    let usuariosAdminRequest = 0;
     let editingOpenPersonalData = false;
 
     // Clave saneada para /usuarios: minúsculas y '.' -> ','
@@ -593,6 +594,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       usuariosAdminInitialFetchRequested = false;
       usuariosAdminSincronizados = false;
       usuariosAdminLoadError = "";
+      usuariosAdminRequest++;
       usuariosLoaded = false;
     }
 
@@ -1098,19 +1100,38 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       resolveCurrentRole();
     }
 
+    async function leerUsuariosCompletos(user) {
+      if (environment === "development") return get(ref(db, "usuarios"));
+      // Lectura HTTPS directa: no reutiliza snapshots parciales del SDK.
+      // El token de la sesión mantiene las mismas reglas de Firebase.
+      const url = new URL("/usuarios.json", firebaseConfig.databaseURL);
+      url.searchParams.set("auth", await user.getIdToken());
+      const response = await fetch(url, { cache: "no-store", referrerPolicy: "no-referrer", redirect: "error" });
+      if (!response.ok) throw new Error("Firebase no devolvió el listado completo (HTTP " + response.status + ").");
+      const rows = await response.json();
+      if (rows !== null && (typeof rows !== "object" || Array.isArray(rows))) throw new Error("Formato de usuarios inválido.");
+      return { forEach(callback) { Object.entries(rows || {}).forEach(([key, value]) => callback({ key, val: () => value })); } };
+    }
+
     async function recargarUsuariosDesdeFirebase(mostrarMensaje = false) {
-      if (!isCoordinador()) return;
+      if (!isCoordinador() || !currentUser) return false;
+      const user = currentUser;
+      const request = ++usuariosAdminRequest;
+      const vigente = () => currentUser === user && isCoordinador() && request === usuariosAdminRequest;
       try {
-        const snap = await get(ref(db, "usuarios"));
+        const snap = await leerUsuariosCompletos(user);
+        if (!vigente()) return false;
         cargarUsuariosDesdeSnapshot(snap);
         if (!takingAttendance && !editingOpenPersonalData) renderApp();
         if (mostrarMensaje) showToast(`✅ Lista de usuarios actualizada (${allUsuarios.length}).`);
+        return true;
       } catch (err) {
-        usuariosAdminSincronizados = false;
-        usuariosAdminLoadError = err?.message || "No se pudo leer el listado completo de usuarios.";
-        console.error("Error recargando usuarios:", err);
+        if (!vigente()) return false;
+        // Conservar la última lista válida. Nunca sustituirla por datos parciales.
+        usuariosAdminLoadError = "No se pudo consultar el listado completo de usuarios. Volvé a intentar.";
         if (!takingAttendance) renderApp();
-        if (mostrarMensaje) alert("No se pudo cargar el listado completo de usuarios: " + usuariosAdminLoadError);
+        if (mostrarMensaje) alert(usuariosAdminLoadError);
+        return false;
       }
     }
 
@@ -1120,12 +1141,10 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       if (!usuariosAdminListening) {
         usuariosAdminListening = true;
         usuariosAdminLoadError = "";
-        trackedOnValue(ref(db, "usuarios"), snap => {
-          cargarUsuariosDesdeSnapshot(snap);
-          if (!takingAttendance) renderApp();
+        trackedOnValue(ref(db, "usuarios"), () => {
+          recargarUsuariosDesdeFirebase(false);
         }, err => {
           usuariosAdminListening = false;
-          usuariosAdminSincronizados = false;
           usuariosAdminLoadError = err?.message || "No se pudo leer el listado completo de usuarios.";
           console.error("Error leyendo usuarios para administración:", err);
           if (!takingAttendance && currentView === "usuarios") renderApp();
@@ -3025,8 +3044,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       try {
         await saveUsuario({ email, nombre, rol, grupos, gruposAbiertos, generoAcceso: (rol === ROLES.ABIERTO || rol === ROLES.BIENVENIDA) ? generoAcceso : "" });
         editingUsuarioKey = null;
-        await recargarUsuariosDesdeFirebase(false);
-        showToast("✅ Usuario guardado correctamente.");
+        const actualizado = await recargarUsuariosDesdeFirebase(false);
+        showToast(actualizado ? "✅ Usuario guardado correctamente." : "Usuario guardado. No se pudo actualizar el listado; usá Recargar lista.");
       } catch(err) {
         console.error("Error al guardar usuario:", err);
         alert("Error al guardar usuario: " + err.message);

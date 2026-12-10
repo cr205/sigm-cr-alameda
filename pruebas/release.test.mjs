@@ -30,3 +30,27 @@ test('build local sin proyecto real y sin archivos internos',()=>{
   assert.equal(readJson('firebase.json').hosting.public,'dist');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('listado de coordinación usa lectura completa y conserva permisos de Firebase', async () => {
+ const source=readFileSync(join(root,'web/index.html'),'utf8');
+ const start=source.indexOf('    async function leerUsuariosCompletos(user)');
+ const end=source.indexOf('    async function recargarUsuariosDesdeFirebase(',start);
+ assert.ok(start>=0&&end>start);
+ const data={'cr@alameda,ar':{rol:'Coordinador'},'liderpasos@example,com':{rol:'Líder de Grupo Cerrado'}};
+ let url, options;
+ const read=new Function('environment','firebaseConfig','fetch','get','ref','db',source.slice(start,end)+';return leerUsuariosCompletos;')(
+  'staging',{databaseURL:'https://sigm-test-123-default-rtdb.firebaseio.com'},
+  async (u,o)=>{url=u;options=o;return {ok:true,json:async()=>data};},
+  ()=>{throw Error('SDK cache must not be used');},()=>{},null);
+ const snapshot=await read({getIdToken:async()=> 'fake-test-token'});
+ const rows={}; snapshot.forEach(child=>rows[child.key]=child.val());
+ assert.deepEqual(rows,data);
+ assert.equal(url.pathname,'/usuarios.json');
+ assert.equal(url.searchParams.get('auth'),'fake-test-token');
+ assert.equal(options.cache,'no-store');
+ assert.equal(options.redirect,'error');
+ const denied=new Function('environment','firebaseConfig','fetch','get','ref','db',source.slice(start,end)+';return leerUsuariosCompletos;')(
+  'staging',{databaseURL:'https://sigm-test-123-default-rtdb.firebaseio.com'},
+  async()=>({ok:false,status:401}),null,null,null);
+ await assert.rejects(denied({getIdToken:async()=> 'fake-test-token'}),/HTTP 401/);
+});
