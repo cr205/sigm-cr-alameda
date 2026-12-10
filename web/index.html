@@ -79,6 +79,7 @@
     .lumina-brand-name span { display: block; color: #63d4d4; font-size: 12px; margin-top: 3px; }
     .footer-app-brand { display: flex; align-items: center; justify-content: center; gap: 8px; color: #e2e8f0; font-size: 11px; font-weight: 700; text-align: center; }
     .footer-app-brand img { height: 32px; width: auto; object-fit: contain; }
+    .footer-app-brand img, .app-header .cr-mark { filter: brightness(0) invert(1); }
     .lumina-rights { margin: 0; text-align: right; font-size: 12px; line-height: 1.45; color: #e2e8f0; }
     #pwa-install-btn { display: none; position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; z-index: 10001; background: #ff6b35; color: #fff; border: none; padding: 12px 18px; border-radius: 9999px; font-weight: 700; font-family: 'Montserrat', sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
     @media (max-width: 900px) {
@@ -240,7 +241,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 <body>
   <div id="app">
     <section class="startup-cover" aria-label="Bienvenida al sistema">
-      <img class="cr-mark" src="icons/icon-192.png" alt="Celebremos la Recuperación" />
+      <img class="cr-mark" src="assets/logo-celebremos.svg" alt="Celebremos la Recuperación" />
       <h1>SIGM CR Alameda</h1>
       <p>Sistema Integral de Gestión Ministerial</p>
       <img class="alameda-mark" src="assets/logo-alameda.svg" alt="Iglesia Alameda" />
@@ -255,7 +256,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
         <span class="lumina-brand-name"><strong>Lumina</strong><span>Digital Lab</span></span>
       </div>
       <div class="footer-app-brand" aria-label="Aplicación Celebremos la Recuperación">
-        <img src="icons/icon-192.png" alt="Logo de Celebremos la Recuperación" />
+        <img src="assets/logo-celebremos.svg" alt="Logo de Celebremos la Recuperación" />
         <span>Celebremos la Recuperación</span>
       </div>
       <p class="lumina-rights">App creada por Lumina Digital Lab 2026 — Derechos Reservados <span data-release-version></span></p>
@@ -2606,7 +2607,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     }
 
     function _renderApp() {
-      const logo  = "icons/icon-192.png";
+      const logo  = "assets/logo-celebremos.svg";
       const title = "Celebremos la Recuperación";
       const root  = document.getElementById("app");
       takingAttendance = currentView === "asistencias";
@@ -2725,7 +2726,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
           <div class="min-h-screen pb-10">
             <div class="app-header p-4 text-white shadow-lg bg-gradient-to-r from-[#ff6b35] to-[#d9480f]">
               <div class="flex items-center justify-center gap-4">
-                <img src="${logo}" alt="Logo de Celebremos la Recuperación" class="h-12 w-auto" />
+                <img src="${logo}" alt="Logo de Celebremos la Recuperación" class="cr-mark h-12 w-auto" />
                 <h1 class="text-2xl font-bold">${title}</h1>
               </div>
             </div>
@@ -2773,7 +2774,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
           <div class="app-header p-4 text-white shadow-lg bg-gradient-to-r from-[#ff6b35] to-[#d9480f]">
             <div class="flex items-center justify-between gap-4 max-w-6xl mx-auto">
               <div class="flex items-center gap-3">
-                <img src="${logo}" alt="Logo de Celebremos la Recuperación" class="h-12 w-auto" />
+                <img src="${logo}" alt="Logo de Celebremos la Recuperación" class="cr-mark h-12 w-auto" />
                 <h1 class="text-xl md:text-2xl font-bold">${title}</h1>
               </div>
               <div class="flex items-center gap-2">

@@ -15,6 +15,7 @@ const CORE = [
   "./participante.html",
   "./manifest.json",
   "./assets/logo-alameda.svg",
+  "./assets/logo-celebremos.svg",
   "./assets/lumina-digital-lab.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

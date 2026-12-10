@@ -2,6 +2,10 @@
 
 El formato sigue SemVer: MAJOR.MINOR.PATCH y sufijos alpha, beta y rc. Las fechas documentan entregas locales, no despliegues.
 
+## 1.1.2 — 2026-12-10
+
+- Logo vectorial de Celebremos la Recuperación con fondo transparente, en naranja sobre fondos claros y en blanco sobre fondos oscuros.
+
 ## 1.1.1 — 2026-12-10
 
 - Bienvenida institucional, acceso con contraseña visible opcional y mejor contraste de navegación.
