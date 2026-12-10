@@ -55,6 +55,20 @@
     #lista-asistencia-container:fullscreen { background: #fff8f0; padding: 8px; overflow: hidden; }
     #lista-asistencia-container:fullscreen .attendance-fullscreen-exit { display: block; }
     #lista-asistencia-container:fullscreen .excel-view-container { max-height: calc(100vh - 52px); }
+    .startup-cover, .login-screen { min-height: calc(100vh - 76px); min-height: calc(100svh - 76px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; background: radial-gradient(ellipse at top, #fff 0%, #fff8f0 55%, #ffedd5 100%); color: #19384a; }
+    .startup-cover { text-align: center; gap: 16px; }
+    .startup-cover .cr-mark { width: 124px; height: auto; }
+    .startup-cover h1 { font-size: clamp(30px, 7vw, 54px); font-weight: 800; line-height: 1.1; margin: 0; }
+    .startup-cover p { margin: 0; font-size: clamp(15px, 3vw, 21px); font-weight: 600; }
+    .startup-cover .alameda-mark { width: min(120px, 65vw); height: auto; margin-top: 12px; }
+    .login-screen { gap: 20px; }
+    .login-screen .login-cr-mark { width: 104px; height: auto; margin: 0 auto 12px; }
+    .login-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 700; }
+    .login-brand img { width: 94px; height: auto; }
+    .password-field { position: relative; }
+    .password-field input { padding-right: 6.5rem; }
+    .password-toggle { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); padding: 8px 10px; min-height: 40px; border: 0; border-radius: 8px; background: #fff7ed; color: #9a3412; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .password-toggle:hover { background: #ffedd5; }
     .lumina-footer { flex: 0 0 auto; background: #172b52; color: #fff; padding: 14px 18px; border-top: 4px solid #0f9fa5; }
     .lumina-footer-inner { max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
     .lumina-brand { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
@@ -195,13 +209,16 @@
 .app-header { background: #19384a !important; }
 
 html[data-environment="production"] .app-header {
-  background: #ff6b35 !important;
-  color: #19384a;
+  background: #b43b10 !important;
+  color: #fff;
 }
 
 html[data-environment="production"] .app-header button {
-  color: #19384a;
+  color: #fff;
+  background: #8e2b0c;
 }
+html[data-environment="production"] .app-header button:hover { background: #752208; }
+html[data-environment="production"] .app-header span { opacity: 1; }
 
 html[data-environment="production"] .app-nav .nav-btn {
   color: #9a3412;
@@ -210,8 +227,8 @@ html[data-environment="production"] .app-nav .nav-btn {
 
 html[data-environment="production"] .app-nav .nav-btn[aria-current="page"],
 html[data-environment="production"] .app-nav .nav-more[open] > summary {
-  background: #ff6b35;
-  color: #19384a;
+  background: #b43b10;
+  color: #fff;
 }
 .app-nav { border-bottom: 1px solid #cedbe0; }
 .app-nav .nav-btn { color:#19384a; background:#f1f5f6; }
@@ -221,7 +238,15 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 </style>
 </head>
 <body>
-  <div id="app"></div>
+  <div id="app">
+    <section class="startup-cover" aria-label="Bienvenida al sistema">
+      <img class="cr-mark" src="icons/icon-192.png" alt="Celebremos la Recuperación" />
+      <h1>SIGM CR Alameda</h1>
+      <p>Sistema Integral de Gestión Ministerial</p>
+      <img class="alameda-mark" src="assets/logo-alameda.svg" alt="Iglesia Alameda" />
+      <p role="status" style="font-size:13px;color:#536b78">Iniciando…</p>
+    </section>
+  </div>
 
   <footer class="lumina-footer">
     <div class="lumina-footer-inner">
@@ -2560,7 +2585,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
     //  RENDER PRINCIPAL
     // ══════════════════════════════════════════════
 
+    let startupTimer;
+    const startupUntil = performance.now() + 1200;
     function renderApp() {
+      if (document.querySelector(".startup-cover") && performance.now() < startupUntil) {
+        clearTimeout(startupTimer);
+        startupTimer = setTimeout(renderApp, Math.max(0, startupUntil - performance.now()));
+        return;
+      }
       if (currentView !== "calendario" || !currentUserRole || !canSeeView("calendario")) calendar58.close();
       try { _renderApp(); }
       catch(err) {
@@ -2581,36 +2613,51 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 
       if (currentView === "login") {
         root.innerHTML = `
-          <div class="w-full min-h-screen flex items-center justify-center bg-gradient-to-br from-[#ff6b35] to-[#d9480f] p-4">
-            <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md">
+          <div class="login-screen">
+            <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md">
               <div class="text-center mb-6">
-                <img src="${logo}" alt="Logo" class="mx-auto mb-4 w-40 drop-shadow-lg" />
-                <h1 class="text-2xl font-extrabold text-[#d9480f]">${title}</h1>
+                <img src="${logo}" alt="Celebremos la Recuperación" class="login-cr-mark" />
+                <h1 class="text-2xl font-extrabold" style="color:#b43b10">Iniciar sesión</h1>
                 <p class="text-gray-500 text-sm mt-1">Acceso solo para líderes</p>
               </div>
               <form id="login-form" class="space-y-4">
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">📧 Correo</label>
+                  <label for="login-email" class="block text-sm font-bold text-gray-700 mb-1">📧 Correo</label>
                   <input id="login-email" type="email" autocomplete="username" required
                     class="w-full border-2 border-orange-200 rounded-xl px-4 py-3 focus:border-orange-500 focus:outline-none"
                     placeholder="correo@ejemplo.com" />
                 </div>
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-1">🔒 Contraseña</label>
-                  <input id="login-pass" type="password" autocomplete="current-password" required
-                    class="w-full border-2 border-orange-200 rounded-xl px-4 py-3 focus:border-orange-500 focus:outline-none"
-                    placeholder="••••••••" />
+                  <label for="login-pass" class="block text-sm font-bold text-gray-700 mb-1">🔒 Contraseña</label>
+                  <div class="password-field">
+                    <input id="login-pass" type="password" autocomplete="current-password" required
+                      class="w-full border-2 border-orange-200 rounded-xl px-4 py-3 focus:border-orange-500 focus:outline-none"
+                      placeholder="••••••••" />
+                    <button id="login-pass-toggle" type="button" class="password-toggle" aria-controls="login-pass" aria-pressed="false" aria-label="Mostrar u ocultar contraseña">Ver</button>
+                  </div>
                 </div>
                 <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-2"></div>
                 <button id="login-btn" type="submit"
-                  class="w-full bg-gradient-to-r from-[#ff6b35] to-[#d9480f] text-white py-3 rounded-xl font-bold text-lg shadow-lg hover:scale-[1.02] transition-transform">
+                  class="w-full text-white py-3 rounded-xl font-bold text-lg shadow-lg hover:scale-[1.02] transition-transform" style="background:#b43b10">
                   🚪 Ingresar
                 </button>
               </form>
               <p class="text-center text-xs text-gray-400 mt-6">Tus datos están protegidos. Solo personas autorizadas pueden entrar.</p>
             </div>
+            <div class="login-brand">
+              <span>SIGM · Sistema Integral de Gestión Ministerial</span>
+              <img src="assets/logo-alameda.svg" alt="Iglesia Alameda" />
+            </div>
           </div>`;
         const form = document.getElementById("login-form");
+        const passInput = document.getElementById("login-pass");
+        const passToggle = document.getElementById("login-pass-toggle");
+        passToggle.onclick = () => {
+          const visible = passInput.type === "password";
+          passInput.type = visible ? "text" : "password";
+          passToggle.textContent = visible ? "Ocultar" : "Ver";
+          passToggle.setAttribute("aria-pressed", String(visible));
+        };
         const errBox = document.getElementById("login-error");
         const btn = document.getElementById("login-btn");
         form.onsubmit = async (e) => {
@@ -2716,7 +2763,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
       const navButton = view => `<button aria-current="${currentView===view ? "page" : "false"}" onclick="window.__setView('${view}')" class="px-3 py-2 rounded-lg font-bold text-sm nav-btn ${currentView===view?"bg-[#ff6b35] text-white":"bg-orange-50 text-orange-700"}">${labels[view]}</button>`;
       const moreNavigation = secondaryViews.length
         ? `<details class="nav-more">
-            <summary class="list-none cursor-pointer px-3 py-2 rounded-lg font-bold text-sm nav-btn ${secondaryViews.includes(currentView) ? "bg-[#ff6b35] text-white" : "bg-orange-50 text-orange-700"}">⋯ Más</summary>
+            <summary aria-current="${secondaryViews.includes(currentView) ? "page" : "false"}" class="list-none cursor-pointer px-3 py-2 rounded-lg font-bold text-sm nav-btn ${secondaryViews.includes(currentView) ? "bg-[#ff6b35] text-white" : "bg-orange-50 text-orange-700"}">⋯ Más</summary>
             <div class="nav-more-menu">${secondaryViews.map(navButton).join("")}</div>
           </details>`
         : "";

@@ -2,6 +2,11 @@
 
 El formato sigue SemVer: MAJOR.MINOR.PATCH y sufijos alpha, beta y rc. Las fechas documentan entregas locales, no despliegues.
 
+## 1.1.1 — 2026-12-10
+
+- Bienvenida institucional, acceso con contraseña visible opcional y mejor contraste de navegación.
+- Identificación del entorno solo en pruebas y desarrollo.
+
 ## 1.1.0 - 2026-12-10
 
 - Primera version estable del SIGM CR Alameda.

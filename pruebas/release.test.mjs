@@ -54,3 +54,26 @@ test('listado de coordinación usa lectura completa y conserva permisos de Fireb
   async()=>({ok:false,status:401}),null,null,null);
  await assert.rejects(denied({getIdToken:async()=> 'fake-test-token'}),/HTTP 401/);
 });
+
+test('bienvenida, contraseña y versión pública',()=>{
+ const source=readFileSync(join(root,'web/index.html'),'utf8');
+ assert.match(source,/startup-cover/);
+ assert.match(source,/login-brand[\s\S]*logo-alameda\.svg/);
+ assert.ok(existsSync(join(root,'web/assets/logo-alameda.svg')));
+ assert.match(source,/id="login-pass-toggle" type="button"/);
+ const start=source.indexOf('        passToggle.onclick =');
+ const end=source.indexOf('        const errBox',start);
+ assert.ok(start>=0&&end>start);
+ const passInput={type:'password',value:'ejemplo'};
+ const passToggle={setAttribute(k,v){this[k]=v;}};
+ new Function('passInput','passToggle',source.slice(start,end))(passInput,passToggle);
+ passToggle.onclick(); assert.equal(passInput.type,'text'); assert.equal(passToggle['aria-pressed'],'true');
+ passToggle.onclick(); assert.equal(passInput.type,'password'); assert.equal(passInput.value,'ejemplo');
+ const display=readFileSync(join(root,'web/assets/release-display.js'),'utf8').replace(/^import[^;]+;/,'');
+ for(const [environment,expected] of [['production','· v1.1.1'],['staging','· v1.1.1 · Pruebas']]){
+  const short={},info={};
+  new Function('release','document',display)({version:'1.1.1',environment,revision:'test'},{querySelectorAll:s=>[s==='[data-release-version]'?short:info]});
+  assert.equal(short.textContent,expected);
+  assert.ok(!info.textContent.includes('Producción'));
+ }
+});
