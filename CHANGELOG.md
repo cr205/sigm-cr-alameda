@@ -2,6 +2,11 @@
 
 El formato sigue SemVer: MAJOR.MINOR.PATCH y sufijos alpha, beta y rc. Las fechas documentan entregas locales, no despliegues.
 
+## 1.1.0 - 2026-12-10
+
+- Primera version estable del SIGM CR Alameda.
+- Calendario ministerial, asignaciones, confirmaciones y administracion de usuarios.
+
 ## 1.1.0-beta.5 — 2026-12-10
 
 - Lectura completa de usuarios desde Firebase sin depender de snapshots parciales; protección ante respuestas tardías y errores de recarga.
